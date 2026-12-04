@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     port: 3000,
-    reuseServer: true,
+    // reuseServer removed — not supported in current Playwright version
     timeout: 60_000,
     env: {
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://tdxpifdmecengvsdnmzr.supabase.co',

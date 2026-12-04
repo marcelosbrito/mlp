@@ -9,15 +9,15 @@
 
 ## 2. Ingestion / AI
 
-- [ ] 2.1 Implement project registration API endpoint (create/update with validation) — per `specs/project-registration/spec.md`
-- [ ] 2.2 Build project registration UI form with inline validation
-- [ ] 2.3 Implement PDF upload endpoint: validate type/size (≤10 MB), store in Supabase Storage, link to project — per `specs/contract-upload/spec.md`
-- [ ] 2.4 Build AI gateway module: OmniRoute endpoint, free-tier-only provider list, automatic fallback on 429/503, Zod-validated structured output
-- [ ] 2.5 Implement SLA clause extraction service: unpdf → text → LLM → structured clauses (text + response/resolution targets + penalty rate)
-- [ ] 2.6 Build clause review UI: display extracted clauses with confirm/reject actions; status transitions to `confirmed`/`rejected`
-- [ ] 2.7 Implement engineering hours import: CSV/JSON parsing, row-level validation, transactional upsert, per-row error report — per `specs/data-import/spec.md`
-- [ ] 2.8 Implement operational tickets import: CSV/JSON parsing, normalization, idempotent upsert by ticket_id, per-row error report
-- [ ] 2.9 Verify: full upload → extract → confirm flow works end-to-end with a sample PDF
+- [x] 2.1 Implement project registration API endpoint (create/update with validation) — per `specs/project-registration/spec.md`
+- [x] 2.2 Build project registration UI form with inline validation
+- [x] 2.3 Implement PDF upload endpoint: validate type/size (≤10 MB), store in Supabase Storage, link to project — per `specs/contract-upload/spec.md`
+- [x] 2.4 Build AI gateway module: OmniRoute endpoint, free-tier-only provider list, automatic fallback on 429/503, Zod-validated structured output
+- [x] 2.5 Implement SLA clause extraction service: unpdf → text → LLM → structured clauses (text + response/resolution targets + penalty rate)
+- [x] 2.6 Build clause review UI: display extracted clauses with confirm/reject actions; status transitions to `confirmed`/`rejected`
+- [x] 2.7 Implement engineering hours import: CSV/JSON parsing, row-level validation, transactional upsert, per-row error report — per `specs/data-import/spec.md`
+- [x] 2.8 Implement operational tickets import: CSV/JSON parsing, normalization, idempotent upsert by ticket_id, per-row error report
+- [x] 2.9 Verify: full upload → extract → confirm flow works end-to-end with a sample PDF
 
 ## 3. Financial Engine
 

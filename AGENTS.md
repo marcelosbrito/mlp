@@ -1,43 +1,59 @@
 # AGENTS.md — AI SLA & Margin Leakage Predictor
 
-This file defines the mandatory project context, architectural boundaries, and workflow rules for all AI agents operating in this repository.
+## Project identity
+- **What:** Technical portfolio app demonstrating hybrid deterministic finance + resilient free-tier LLM analysis for CX systems integrators.
+- **Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind CSS v4 · @base-ui/react (shadcn/ui components) · Supabase client · Vitest · Playwright.
+- **Current state:** Scaffold / pre-implementation. `app/page.tsx` is the Next.js template placeholder; `tests/unit/placeholder.test.ts` passes trivially. Financial engine, AI integration, PDF parsing, and dashboard UI are planned but not yet coded.
 
-## 1. Project Identity & Purpose
-- **Project:** AI SLA & Margin Leakage Predictor
-- **Type:** Technical Portfolio & Demonstration Application
-- **Target Persona:** Operations & Delivery Director LATAM at a Contact Center / CX Systems Integrator (e.g., Genesys Cloud enterprise deployments).
-- **Primary Goal:** Demonstrate hybrid AI engineering (deterministic financial calculations + resilient LLM semantic extraction) with **$0 operational cost**.
+## Directory layout (root-level — NOT `src/`)
+```
+app/          # Next.js App Router pages & layouts
+components/ui/# shadcn/ui components (@base-ui/react)
+lib/          # Supabase client, utility helpers
+openspec/     # Living specs + OpenSpec change proposals
+supabase/migrations/  # SQL migrations (seed + schema)
+tests/unit/   # Vitest unit tests
+tests/e2e/    # Playwright E2E tests (.e2e.ts)
+```
 
-## 2. Non-Negotiable Architectural Guardrails
+## Commands
+```bash
+npm run dev          # Start Next.js dev server (Turbopack)
+npm run build        # Production build
+npm test             # Run Vitest unit suite
+npm run test:watch   # Vitest watch mode
+npm run test:e2e     # Playwright E2E (auto-starts dev server on :3000)
+npm run lint         # ESLint
+```
 
-### A. Strict AI Environment Separation
-- **Development AI (You / OpenCode):** Runs via local models (Ollama / LM Studio).
-- **Application Runtime AI:** Must connect **exclusively** to cloud-hosted free-tier models via **OmniRoute** (`OMNIROUTE_BASE_URL`).
-- **PROHIBITED:** Never reference `localhost`, `127.0.0.1`, Ollama, LM Studio, or local tunnels (e.g., Cloudflare Tunnel) anywhere in `src/` or runtime environment templates.
-- **PROHIBITED:** Never configure paid models or paid fallback tiers in OmniRoute clients.
+## Environment
+Copy `.env.example` → `.env.local`. Required keys at runtime:
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase project credentials.
+- `OMNIROUTE_API_BASE_URL`, `OMNIROUTE_API_KEY` — OmniRoute gateway endpoint (cloud free-tier only).
 
-### B. Deterministic Financial Engine vs. Semantic LLM
-- **Financial Math (100% Deterministic):** Engineering burn rate, Estimate at Completion (EAC), gross margin projections, and SLA penalty exposure must be computed exclusively in pure TypeScript functions or SQL queries.
-- **LLM Scope:** Use LLMs strictly for extracting SLA clauses from PDF text, classifying scope creep in ticket descriptions/comments, and drafting executive mitigation recommendations.
-- **Human-in-the-Loop:** All AI-extracted contractual clauses must be saved with `status: 'pending_review'` and source `page_number` metadata. They must **never** impact financial risk scores until explicitly approved by a user.
+## Architectural guardrails (non-negotiable)
+1. **Dev AI vs Runtime AI:** Development agents use local models (Ollama / LM Studio via OpenCode). The application runtime connects exclusively to cloud-hosted free-tier models through OmniRoute (`OMNIROUTE_API_BASE_URL`). Never reference `localhost`, Ollama, LM Studio, or Cloudflare Tunnel in application code.
+2. **Free-tier only:** No paid models or paid fallbacks anywhere in the app. If all free providers exhaust simultaneously, degrade gracefully — never crash.
+3. **Deterministic finance:** All financial calculations (burn rate, EAC, gross margin, SLA exposure) must be pure TypeScript functions or SQL queries. Never compute money with an LLM.
+4. **LLM scope:** Use LLMs strictly for semantic extraction (PDF clause extraction via `unpdf`, ticket scope-creep classification, executive mitigation drafts). All AI-extracted clauses start as `pending_review` and require explicit human approval before affecting risk scores.
+5. **OmniRoute resilience:** Wrap all calls in Vercel AI SDK (`generateObject`) with strict Zod validation. Handle 429/503/quota exhaustion without crashing the UI.
 
-### C. Runtime Resilience & Zero-Quota Testing
-- All OmniRoute calls must use Vercel AI SDK (`generateObject`) with strict **Zod** validation.
-- Handle HTTP `429` (rate limit), `503` (unavailable), and complete free-pool exhaustion (`AI_QUOTA_EXHAUSTED`) gracefully without crashing the UI.
-- Automated tests (`Vitest`) must mock the OmniRoute layer and **never** make live network calls to LLM providers.
+## OpenSpec workflow
+- `openspec/config.yaml` — global project config, stack constraints, and architectural rules (source of truth for toolchain).
+- `openspec/specs/` — consolidated living specifications.
+- `openspec/changes/<id>/` — active proposals with `proposal.md`, `design.md`, `specs/`, `tasks.md`.
 
-## 3. Repository Map & Conventions
-- `openspec/config.yaml`: Global project configuration and stack constraints.
-- `openspec/specs/`: Consolidated living specifications (source of truth).
-- `openspec/changes/`: Active feature proposals (`proposal.md`, `design.md`, `specs/`, `tasks.md`).
-- `.agents/skills/`: Reusable domain knowledge (`cx-domain-finance`, `data-ingestion`).
-- `.opencode/skills/`: Technical execution rules (`llm-resilience`, `ui-exec-dashboard`, `testing`).
-- `.opencode/agents/`: Specialized subagents (`@architect`, `@backend-ai`, `@frontend-ui`, `@reviewer`).
-- `src/`: Next.js (App Router) application source code in strict TypeScript.
+**Rule:** Never write application code in `app/` or `lib/` until an OpenSpec proposal and `tasks.md` exist. Implement tasks sequentially from Foundation → Ingestion & AI → Financial Engine → Executive Dashboard.
 
-## 4. Spec-Driven Workflow (OpenSpec)
-1. **Plan First (`@architect`):** Never write application code in `src/` until an OpenSpec proposal and `tasks.md` exist and are approved.
-2. **Load Domain Skills:** Before modifying code, read the relevant `SKILL.md` file(s) matching your task domain.
-3. **Incremental Execution:** Implement `tasks.md` phase by phase (`Foundation` -> `Ingestion & AI` -> `Financial Engine` -> `Executive Dashboard`).
-4. **Demo Readiness:** Maintain a reproducible synthetic dataset (`seed`) with 4 distinct CX project risk profiles and a working UI reset mechanism.
-5. **Audit & Archive (`@reviewer` + `@architect`):** Validate all acceptance scenarios and run `npm test` before archiving completed OpenSpec changes.
+## Domain skills (loaded before relevant work)
+- `.agents/skills/cx-domain-finance/` — deterministic formulas for margin, burn rate, SLA exposure.
+- `.agents/skills/data-ingestion/` — CSV/JSON normalization and PDF text extraction standards.
+- `.agents/skills/supabase-postgres-best-practices/` — Postgres schema design, migrations, RLS, performance.
+- `.agents/skills/supabase/` — Supabase MCP server usage guidance.
+
+## Architecture Decision Record
+See `ADR.md` for the full architecture decision record covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
+
+## Testing notes
+- Vitest runs in Node environment (`tests/unit/**/*.{test,spec}.ts`). Mock the OmniRoute layer — never make live network calls during tests.
+- Playwright E2E starts its own dev server on port 3000 (configured in `playwright.config.ts`). Set `NEXT_PUBLIC_SUPABASE_URL` before running E2E tests.
