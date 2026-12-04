@@ -1,0 +1,55 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+project:
+  name: AI SLA & Margin Leakage Predictor
+  type: Portfolio / Technical Demonstration
+  persona: Operations & Delivery Director LATAM (CX / Contact Center Systems Integrator)
+  domain: Enterprise CX deployments (e.g., Genesys Cloud), SLA governance, engineering burn rate, and project P&L.
+
+stack:
+  framework: Next.js (App Router) + TypeScript
+  ui: Tailwind CSS + shadcn/ui + Recharts
+  database: Supabase (PostgreSQL + Auth + Storage)
+  ai_runtime_gateway: OmniRoute (OpenAI-compatible endpoint)
+  ai_sdk: Vercel AI SDK (@ai-sdk/openai) + Zod
+  pdf_parser: unpdf
+  testing: Vitest + Playwright
+
+architectural_rules:
+  - "Development AI (OpenCode) uses local models (Ollama/LM Studio); Application Runtime exclusively uses cloud free-tier models via OmniRoute."
+  - "Application runtime must NEVER connect to localhost, Ollama, LM Studio, or local tunnels."
+  - "OmniRoute routing must strictly enforce free-tier-only providers with automatic fallback on 429/503/quota exhaustion. Paid fallback is strictly prohibited."
+  - "All financial and operational calculations (burn rate, gross margin, SLA exposure) must be 100% deterministic TypeScript/SQL."
+  - "LLMs are used strictly for semantic extraction (PDF clauses, ticket scope creep classification) and executive action plans."
+  - "AI-extracted contractual clauses require explicit human confirmation in the UI before affecting risk scores."
+  - "Include a rich synthetic dataset (seed) so public demos work independently without private uploads."
