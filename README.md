@@ -76,15 +76,17 @@ This project enforces a strict separation between **Development AI** and **Runti
 
 ### Prerequisites
 
-* Node.js 20+
+* **Node.js 24** (see `.nvmrc` — use `nvm install && nvm use`)
 * A Supabase project (free tier)
-* An OmniRoute instance configured with free-tier cloud providers (e.g., Gemini Free Tier, Groq Free Tier)
+* Visual Studio Build Tools (Windows only — required for `better-sqlite3` native compilation)
+  * Workload: "Desktop development with C++"
+  * Or run: `winget install Microsoft.VisualStudioBuildTools`
 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/your-username/ai-sla-margin-predictor.git
-cd ai-sla-margin-predictor
+git clone https://github.com/marcelosbrito/mlp.git
+cd mlp
 npm install
 ```
 
@@ -99,10 +101,23 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
 # OmniRoute (Runtime Cloud Free-Tier Gateway)
-OMNIROUTE_BASE_URL=http://localhost:8080/v1
+OMNIROUTE_API_BASE_URL=http://localhost:20128/v1
 OMNIROUTE_API_KEY=your_omniroute_api_key
-OMNIROUTE_FREE_POOL_MODEL=auto
 ```
+
+### 3. Start OmniRoute Gateway
+
+OmniRoute runs as a standalone service on port **20128** (separate from the Next.js app):
+
+```bash
+# In one terminal — start OmniRoute
+npm run omniroute:start
+
+# Then in another terminal — start the Next.js app
+npm run dev
+```
+
+> **Note:** On first run, OmniRoute auto-generates `JWT_SECRET` and `API_KEY_SECRET`. Create your API key from the [OmniRoute Dashboard](http://localhost:20128) → Settings → API Keys. The dashboard is also accessible at `http://localhost:20128`.
 
 ### 3. Database Setup & Demo Seed
 
@@ -113,7 +128,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-### 4. Run Locally
+### 4. Run Next.js App
 
 ```bash
 npm run dev
