@@ -21,12 +21,12 @@
 
 ## 3. Financial Engine
 
-- [ ] 3.1 Implement deterministic burn rate calculation (pure TS function + unit tests against fixed fixtures) — per `specs/financial-engine/spec.md`
-- [ ] 3.2 Implement gross margin calculation (integer cents, N/A on zero revenue) + unit tests
-- [ ] 3.3 Implement SLA penalty exposure calculation from confirmed clauses + ticket breach history + unit tests
-- [ ] 3.4 Add SQL views for aggregation (hours by month, tickets by status/SLA breach)
-- [ ] 3.5 Build `/api/dashboard` endpoint aggregating KPIs via engine + views
-- [ ] 3.6 Add auditability: expose inputs and intermediate values for margin/exposure figures
+- [x] 3.1 Implement deterministic burn rate calculation (pure TS function + unit tests against fixed fixtures) — per `specs/financial-engine/spec.md`
+- [x] 3.2 Implement gross margin calculation (integer cents, N/A on zero revenue) + unit tests
+- [x] 3.3 Implement SLA penalty exposure calculation from confirmed clauses + ticket breach history + unit tests
+- [x] 3.4 Add SQL views for aggregation (hours by month, tickets by status/SLA breach)
+- [x] 3.5 Build `/api/dashboard` endpoint aggregating KPIs via engine + views
+- [x] 3.6 Add auditability: expose inputs and intermediate values for margin/exposure figures
 
 ## 4. Dashboard
 

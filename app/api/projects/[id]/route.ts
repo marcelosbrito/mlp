@@ -1,90 +1,108 @@
-import { NextResponse } from "next/server";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { NextResponse } from 'next/server';
+import { createServerSupabase } from '@/lib/supabase/server';
+import { buildProjectDashboard, type ProjectData, type HourRecord, type SlaClause, type TicketRecord } from '@/lib/financial-engine';
 
 /**
- * GET /api/projects/[id] — Get a single project.
+ * GET /api/projects/[id] — Returns financial KPIs for a single project.
+ * Includes audit inputs (intermediate values) for traceability.
  */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const supabase = createServerSupabase();
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error || !data) {
-    return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  if (!id) {
+    return NextResponse.json({ error: 'Missing project ID' }, { status: 400 });
   }
 
-  return NextResponse.json(data);
-}
+  try {
+    const supabase = createServerSupabase();
 
-/**
- * PATCH /api/projects/[id] — Update a project's commercial baseline.
- */
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const body = await request.json();
+    // Fetch project data
+    const { data: projectRows, error: projectError } = await supabase
+      .from('projects')
+      .select('*')
+      .eq('id', id)
+      .single();
 
-  // Validate fields if provided
-  const errors: Record<string, string> = {};
-
-  if ("budget_cents" in body && (Number(body.budget_cents) <= 0)) {
-    errors.budget_cents = "Budget must be a positive number (in cents)";
-  }
-  if ("hourly_rate_cents" in body && Number(body.hourly_rate_cents) <= 0) {
-    errors.hourly_rate_cents = "Hourly rate must be a positive number (in cents)";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return NextResponse.json({ errors }, { status: 422 });
-  }
-
-  const supabase = createServerSupabase();
-
-  // Only allow updating commercial baseline fields
-  const allowedFields = [
-    "client_name",
-    "contract_reference",
-    "start_date",
-    "end_date",
-    "budget_cents",
-    "committed_hours",
-    "hourly_rate_cents",
-  ];
-
-  const updates: Record<string, unknown> = {};
-  for (const key of allowedFields) {
-    if (body[key] !== undefined) {
-      updates[key] = body[key];
+    if (projectError || !projectRows) {
+      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
-  }
 
-  if (Object.keys(updates).length === 0) {
+    // Fetch engineering hours
+    const { data: hourRows, error: hoursError } = await supabase
+      .from('engineering_hours')
+      .select('*')
+      .eq('project_id', id);
+
+    if (hoursError) {
+      return NextResponse.json({ error: hoursError.message }, { status: 500 });
+    }
+
+    // Fetch SLA clauses
+    const { data: clauseRows, error: clauseError } = await supabase
+      .from('sla_clauses')
+      .select('*')
+      .eq('project_id', id);
+
+    if (clauseError) {
+      return NextResponse.json({ error: clauseError.message }, { status: 500 });
+    }
+
+    // Fetch tickets
+    const { data: ticketRows, error: ticketError } = await supabase
+      .from('tickets')
+      .select('*')
+      .eq('project_id', id);
+
+    if (ticketError) {
+      return NextResponse.json({ error: ticketError.message }, { status: 500 });
+    }
+
+    // Build dashboard KPI using deterministic engine
+    const project: ProjectData = {
+      id: projectRows.id,
+      client_name: projectRows.client_name,
+      start_date: projectRows.start_date,
+      end_date: projectRows.end_date,
+      budget_cents: Number(projectRows.budget_cents),
+      committed_hours: Number(projectRows.committed_hours),
+      hourly_rate_cents: Number(projectRows.hourly_rate_cents),
+    };
+
+    const hours: HourRecord[] = (hourRows ?? []).map((h) => ({
+      project_id: h.project_id,
+      work_date: h.work_date,
+      engineer: h.engineer,
+      hours: Number(h.hours),
+    }));
+
+    const clauses: SlaClause[] = (clauseRows ?? []).map((c) => ({
+      id: c.id,
+      project_id: c.project_id,
+      clause_text: c.clause_text,
+      penalty_rate_pct: c.penalty_rate_pct ? Number(c.penalty_rate_pct) : null,
+      status: c.status,
+    }));
+
+    const tickets: TicketRecord[] = (ticketRows ?? []).map((t) => ({
+      ticket_id: t.ticket_id,
+      project_id: t.project_id,
+      priority: t.priority,
+      status: t.status,
+      created_at: t.created_at,
+      resolved_at: t.resolved_at,
+    }));
+
+    const dashboard = buildProjectDashboard(project, hours, clauses, tickets);
+
+    return NextResponse.json({ project: dashboard });
+  } catch (err) {
+    console.error('[api/projects/[id]] Error:', err);
     return NextResponse.json(
-      { error: "No valid fields to update" },
-      { status: 422 }
+      { error: 'Internal server error' },
+      { status: 500 }
     );
   }
-
-  const { data, error } = await supabase
-    .from("projects")
-    .update(updates)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error || !data) {
-    return NextResponse.json({ error: "Project not found" }, { status: 404 });
-  }
-
-  return NextResponse.json(data);
 }
