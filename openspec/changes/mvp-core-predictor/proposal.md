@@ -11,6 +11,20 @@ As a CX systems integrator, we lose margin visibility until after the fact: SLA 
 - **New**: Executive dashboard with KPI cards, risk indicators, and contract review workflow.
 - **New**: Rich synthetic seed dataset so public demos work without private uploads.
 
+## Constraints
+
+These constraints are intentional MVP limitations that may be expanded in later phases:
+
+1. **Single contract per project** — The UI disables the PDF upload button after the first successful upload (`contracts.length > 0`). A single `storage_path` is stored per contract record, and the extraction endpoint operates on the most recently uploaded contract. Multiple contracts per project are not supported in this version; if a client has multiple agreements, they should be registered as separate projects.
+
+2. **No manual SLA term entry at registration** — SLA parameters (response time target, resolution time target, penalty rate) are captured exclusively through PDF extraction rather than manual form fields on the project registration page. This keeps the initial registration flow simple and avoids data duplication; if a user needs to record SLA terms without a contract PDF, they can create a placeholder project and add clauses via future API extensions.
+
+3. **No authentication middleware** — The API routes currently use `createServerSupabase()` with permissive RLS policies (`USING (true)`) for development. Production deployment requires proper Supabase Auth integration with role-based access control before exposing these endpoints publicly.
+
+4. **Desktop-first responsive layout only** — The UI is optimized for desktop browsers; mobile responsiveness follows standard Tailwind breakpoints but has not been exhaustively tested on mobile devices.
+
+5. **Batch imports only** — Engineering hours and tickets are imported via file upload (CSV/JSON); real-time streaming or webhook integrations are out of scope for this MVP.
+
 ## Capabilities
 
 ### New Capabilities
