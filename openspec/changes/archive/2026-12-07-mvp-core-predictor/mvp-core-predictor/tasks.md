@@ -30,9 +30,9 @@
 
 ## 4. Dashboard
 
-- [ ] 4.1 Build executive dashboard layout with KPI cards (margin, burn rate, SLA exposure) — per `specs/executive-dashboard/spec.md`
-- [ ] 4.2 Implement risk indicators with deterministic thresholds and consistent color coding (low/medium/high)
-- [ ] 4.3 Add contract review workflow UI on the dashboard (pending clauses list, confirm/reject, live exposure update)
-- [ ] 4.4 Add charts via Recharts: margin trend, burn rate, ticket volume vs SLA breaches
-- [ ] 4.5 Implement empty states for projects without data
-- [ ] 4.6 Playwright smoke test: first load renders seeded demo projects with KPIs and risk indicators
+- [x] 4.1 Build executive dashboard layout with KPI cards (margin, burn rate, SLA exposure) — per `specs/executive-dashboard/spec.md`
+- [x] 4.2 Implement risk indicators with deterministic thresholds and consistent color coding (low/medium/high)
+- [x] 4.3 Add contract review workflow UI on the dashboard (pending clauses list, confirm/reject, live exposure update)
+- [x] 4.4 Add charts via Recharts: margin trend, burn rate, ticket volume vs SLA breaches
+- [x] 4.5 Implement empty states for projects without data
+- [x] 4.6 Playwright smoke test: first load renders seeded demo projects with KPIs and risk indicators

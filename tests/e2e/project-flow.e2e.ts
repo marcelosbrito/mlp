@@ -11,13 +11,16 @@ const ACME_ID = 'a0000000-0000-0000-0000-000000000001';
 const GLOBEX_ID = 'a0000000-0000-0000-0000-000000000002';
 
 test.describe('Project listing', () => {
-  test('renders seeded projects on the home page', async ({ page }) => {
+  test('renders seeded projects on the executive dashboard', async ({ page }) => {
     await page.goto('/');
 
-    // All three seeded projects should be visible
+    // All three seeded projects should be visible as risk cards
     await expect(page.getByText('Acme Corp')).toBeVisible();
     await expect(page.getByText('Globex Industries')).toBeVisible();
     await expect(page.getByText('Initech Solutions')).toBeVisible();
+
+    // Portfolio KPI summary row should be present
+    await expect(page.getByText('Avg. Burn Rate')).toBeVisible();
 
     // New Project button should be present
     await expect(page.getByRole('button', { name: 'New Project' })).toBeVisible();
@@ -49,21 +52,35 @@ test.describe('Project detail page', () => {
     await expect(page.getByText('$80')).toBeVisible();
   });
 
-  test('shows SLA clauses tab with confirmed clauses', async ({ page }) => {
+  test('shows Dashboard tab by default with KPI cards', async ({ page }) => {
     await page.goto(`/projects/${ACME_ID}`);
 
-    // Clauses tab should be active by default
+    // Dashboard tab should be active by default
+    const dashboardTab = page.getByRole('tab', { name: 'Dashboard' });
+    await expect(dashboardTab).toBeVisible();
+
+    // KPI cards should render
+    await expect(page.getByText('Burn Rate')).toBeVisible();
+    await expect(page.getByText('Gross Margin')).toBeVisible();
+  });
+
+  test('shows SLA Clauses tab with confirmed clauses', async ({ page }) => {
+    await page.goto(`/projects/${ACME_ID}`);
+
+    // Switch to SLA Clauses tab (Dashboard is default)
     const clausesTab = page.getByRole('tab', { name: 'SLA Clauses' });
     await expect(clausesTab).toBeVisible();
+    await clausesTab.click();
 
     // Acme has 2 confirmed clauses in seed data
     await expect(page.getByText(/Response time within 4 hours|Resolution within 24 hours/)).toBeVisible();
   });
 
-  test('shows tabs for hours and tickets imports', async ({ page }) => {
+  test('shows tabs for dashboard, hours and tickets imports', async ({ page }) => {
     await page.goto(`/projects/${ACME_ID}`);
 
-    // All three tabs should be visible
+    // All four tabs should be visible
+    await expect(page.getByRole('tab', { name: 'Dashboard' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'SLA Clauses' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Hours Import' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Tickets Import' })).toBeVisible();

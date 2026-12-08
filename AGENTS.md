@@ -52,13 +52,17 @@ Copy `.env.example` → `.env.local`. Required keys:
 
 ## Testing
 - **Vitest:** Node environment (`tests/unit/**/*.{test,spec}.ts`). Mock `global.fetch` — never make live network calls during tests.
-  - Current test files: `data-import.test.ts`, `ai-gateway.test.ts`, `placeholder.test.ts`.
+  - Current test files: `data-import.test.ts`, `ai-gateway.test.ts`, `financial-engine.test.ts`, `placeholder.test.ts`.
 - **Playwright E2E:** Matches `tests/e2e/**/*.e2e.ts`. Auto-starts dev server on :3000 (configured in `playwright.config.ts`). Requires `NEXT_PUBLIC_SUPABASE_URL` set.
 
 ## OpenCode agents & skills
-- `.opencode/agents/` — architect, backend-ai, frontend-ui, reviewer.
-- `.opencode/skills/` — llm-resilience, testing, ui-exec-dashboard + all OpenSpec lifecycle skills.
-- Domain skills (cx-domain-finance, data-ingestion) are loaded from the global skill registry, not a local `.agents/skills/` directory.
+- `.opencode/agents/*.md` — architect, backend-ai, frontend-ui, reviewer.
+- `.opencode/skills/*/` — llm-resilience, testing, ui-exec-dashboard + all OpenSpec lifecycle skills (subdirectories).
+- Domain skills (cx-domain-finance, data-ingestion) are loaded from the global skill registry, not a local directory.
+
+## OpenSpec changes
+- `openspec/changes/archive/<date>-<slug>/` — completed/archived changes with full proposal/design/specs/tasks.
+  - Current: `2026-12-07-mvp-core-predictor` (MVP core predictor implementation).
 
 ## Architecture Decision Record
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
