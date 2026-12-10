@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import type { DashboardKpi } from "@/lib/financial-engine";
+import { ResetDemoButton } from "@/components/reset-demo-button";
 
 /**
  * Executive Dashboard — Portfolio overview with KPI cards and risk indicators.
@@ -26,9 +27,12 @@ export default async function HomePage() {
           <h1 className="text-2xl font-semibold tracking-tight">Executive Dashboard</h1>
           <p className="text-sm text-muted-foreground">Portfolio overview — {totalProjects} project{totalProjects !== 1 ? "s" : ""}</p>
         </div>
-        <Link href="/projects/new">
-          <Button>New Project</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <ResetDemoButton />
+          <Link href="/projects/new">
+            <Button>New Project</Button>
+          </Link>
+        </div>
       </div>
 
       {/* Portfolio KPI Summary Row */}

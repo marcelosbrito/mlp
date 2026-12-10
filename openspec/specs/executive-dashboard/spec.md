@@ -2,7 +2,7 @@
 
 Provides executives a dashboard view of KPIs (margin, burn rate, SLA risk), deterministic risk indicators, and the contract review workflow for pending AI-extracted clauses.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Dashboard displays project-level KPIs
 The system SHALL display gross margin, monthly burn rate, and SLA penalty exposure as KPI cards for the selected project.
