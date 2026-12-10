@@ -30,8 +30,23 @@ The system SHALL list AI-extracted clauses awaiting confirmation with confirm/re
 - **THEN** the project's SLA penalty exposure is recomputed to include that clause
 
 ### Requirement: Demo data works without uploads
-The system SHALL seed synthetic demo projects (contracts, confirmed clauses, hours, tickets) so the dashboard renders meaningfully on first load for public demos.
+The system SHALL seed synthetic demo projects (contracts, confirmed clauses, hours, tickets) so the dashboard renders meaningfully on first load for public demos. The system SHALL provide a "Reset Demo Data" button in the dashboard header that restores all seeded records via `POST /api/reset-demo`.
 
 #### Scenario: First load with no user data
 - **WHEN** a new user opens the dashboard without registering any project
 - **THEN** the dashboard displays seeded demo projects with computed KPIs and risk indicators
+
+#### Scenario: User resets demo data
+- **WHEN** a user clicks "Reset Demo Data" in the dashboard header
+- **THEN** the system calls `POST /api/reset-demo`, clears all seedable tables, re-inserts the seed dataset, and refreshes the dashboard view with the restored data
+
+### Requirement: Dashboard header includes demo reset control
+The system SHALL display a "Reset Demo Data" button in the dashboard header that calls the `/api/reset-demo` endpoint. The button must show loading and success/error states to the user.
+
+#### Scenario: Reset button appears on dashboard
+- **WHEN** a user navigates to the executive dashboard (`/`)
+- **THEN** a "Reset Demo Data" button is visible in the page header alongside existing controls
+
+#### Scenario: Reset button shows feedback
+- **WHEN** a user clicks "Reset Demo Data" and the API call completes
+- **THEN** the system shows a success toast or inline confirmation; if the call fails, an error message is displayed without crashing the page
