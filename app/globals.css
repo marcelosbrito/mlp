@@ -117,6 +117,28 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Executive neutral palette — Light mode defaults */
+:root {
+  --surface: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --status-emerald: #10b981;
+  --status-amber: #f59e0b;
+  --status-rose: #ef4444;
+}
+
+/* Executive neutral palette — Night mode overrides */
+[class="dark"],
+.dark {
+  --surface: #090d16;
+  --card: #111827;
+  --border: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

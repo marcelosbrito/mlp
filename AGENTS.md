@@ -9,10 +9,10 @@
 ```
 app/              # Next.js pages, layouts, API routes
   api/dashboard/  # Dashboard data endpoints
-  api/projects/   # Project CRUD endpoints
+  api/projects/   # Project CRUD + contract/ticket imports + reset-demo
   projects/       # Project detail & new-project pages
 components/ui/    # shadcn/ui primitives (@base-ui/react)
-lib/              # Core modules: ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
+lib/              # ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
 openspec/         # Living specs + OpenSpec change proposals
 supabase/migrations/  # SQL migrations (4 files)
 tests/unit/       # Vitest unit tests (.test.ts)
@@ -34,8 +34,8 @@ npm run omniroute:stop   # Kill OmniRoute (`taskkill /F /IM node.exe`)
 
 **Database setup:** `db:migrate` and `db:seed` are referenced in README but **not defined in package.json**. Use Supabase CLI directly:
 ```bash
-npx supabase db migrate    # runs supabase migrations from supabase/migrations/
-# Seed is applied via the app's "Reset Demo Data" button or manually run the SQL seed file.
+npx supabase db migrate    # runs migrations from supabase/migrations/
+# Seed is applied via the app's "Reset Demo Data" button or manually run supabase/seed.sql.
 ```
 
 ## Environment
@@ -43,6 +43,7 @@ Copy `.env.example` → `.env.local`. Required keys:
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase project credentials.
 - `SUPABASE_SERVICE_ROLE_KEY` — referenced in `.env.example`; not used by current server client (uses anon key only).
 - `OMNIROUTE_API_BASE_URL` (default `http://localhost:20128/v1`) + `OMNIROUTE_API_KEY` — runtime AI gateway.
+- `AI_GATEWAY_PROVIDER_1`, `AI_GATEWAY_PROVIDER_2`, `AI_GATEWAY_PROVIDER_3` — free-tier model names consumed by `lib/ai-gateway.ts`.
 
 **Dev workflow:** OmniRoute runs as a standalone service on port **20128**. Start it in one terminal (`npm run omniroute:start`) before running the Next.js app. On first run, OmniRoute auto-generates secrets; create your API key at `http://localhost:20128` → Settings → API Keys.
 
@@ -57,7 +58,7 @@ Copy `.env.example` → `.env.local`. Required keys:
 
 ## OpenSpec workflow
 - `openspec/config.yaml` — global project config, stack constraints, architectural rules. **Read this first** when creating or modifying anything.
-- `openspec/specs/` — consolidated living specifications (source of truth). 5 spec domains: contract-upload, data-import, executive-dashboard, financial-engine, project-registration.
+- `openspec/specs/` — consolidated living specifications (source of truth). 6 spec domains: contract-upload, data-import, demo-seed, executive-dashboard, financial-engine, project-registration.
 - `openspec/changes/<id>/` — active proposals with `proposal.md`, `design.md`, `specs/`, `tasks.md`.
 - `.opencode/commands/opsx-*` — OpenCode commands for the full OpenSpec lifecycle (new, propose, apply, archive, verify, sync, update, explore).
 
@@ -75,12 +76,25 @@ Copy `.env.example` → `.env.local`. Required keys:
 
 ## OpenSpec changes
 - `openspec/changes/archive/<date>-<slug>/` — completed/archived changes with full proposal/design/specs/tasks.
-  - Current: `2026-12-07-mvp-core-predictor` (MVP core predictor implementation).
+  - Current: `2026-12-07-mvp-core-predictor`, `2026-12-09-add-seed-script-and-reset-button`.
 
 ## Architecture Decision Record
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
 
-## Next.js 16 specifics
-- This version has breaking changes — APIs, conventions, and file structure may differ from training data. Read guides in `node_modules/next/dist/docs/` before writing code.
-- Uses `"use cache"` directives (e.g., `app/page.tsx`) for server-side caching.
-- Turbopack CSS handling via `@tailwindcss/turbopack` loader rule in `next.config.ts`.
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
