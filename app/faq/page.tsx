@@ -91,8 +91,12 @@ export default function FaqPage() {
               className="flex w-full items-center justify-between py-4 text-left text-[15px] font-medium text-text-primary hover:text-text-secondary transition-colors"
             >
               <span>{faq.question}</span>
-              <span className="font-normal leading-none select-none ml-2">
-                {openId === faq.id ? "expand_less" : "expand_more"}
+              <span className="ml-2 font-normal leading-none select-none">
+                {openId === faq.id ? (
+                  <span className="material-symbols-outlined text-[18px]">expand_less</span>
+                ) : (
+                  <span className="material-symbols-outlined text-[18px]">expand_more</span>
+                )}
               </span>
             </button>
             <div
