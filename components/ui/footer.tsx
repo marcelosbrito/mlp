@@ -6,7 +6,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-screen-xl flex-col items-center justify-between gap-4 px-4 md:flex-row md:px-6">
         {/* Left: Brand + internal links */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-xs font-semibold tracking-tight text-text-secondary">MTP</span>
+          <span className="text-xs font-semibold tracking-tight text-text-secondary">MLP</span>
           <nav className="flex items-center gap-3">
             <Link href="/changelog" className="text-text-secondary hover:text-foreground transition-colors">
               Changelog

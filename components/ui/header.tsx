@@ -31,25 +31,15 @@ export function Header() {
       {/* Left: Brand */}
       <div className="flex flex-col">
         <Link href="/" className="text-lg font-bold tracking-tight text-foreground hover:text-foreground/80 transition-colors">
-          MTP
+          MLP
         </Link>
         <span className="hidden text-[10px] font-medium uppercase tracking-wider text-text-secondary md:block">
           SLA & Margin Predictor
         </span>
       </div>
 
-      {/* Right: Nav + Toggle */}
+      {/* Right: Theme toggle */}
       <nav className="flex items-center gap-2">
-        <Link href="/changelog" className="hidden rounded-md px-2 py-1 text-sm font-medium text-text-secondary hover:text-foreground md:inline-flex transition-colors">
-          Changelog
-        </Link>
-        <Link href="/faq" className="hidden rounded-md px-2 py-1 text-sm font-medium text-text-secondary hover:text-foreground md:inline-flex transition-colors">
-          FAQ
-        </Link>
-        <Link href="/privacy" className="hidden rounded-md px-2 py-1 text-sm font-medium text-text-secondary hover:text-foreground md:inline-flex transition-colors">
-          Privacy
-        </Link>
-        <span className="mx-1 hidden h-4 w-px bg-border md:block" />
         <NightModeToggle />
       </nav>
     </header>
