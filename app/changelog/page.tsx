@@ -6,6 +6,21 @@ export default function ChangelogPage() {
         A chronological record of releases and changes to the AI SLA &amp; Margin Leakage Predictor portfolio application.
       </p>
 
+      {/* v0.2.1 — Database Access Fix */}
+      <section className="mb-10">
+        <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold text-text-primary">
+          <span className="inline-block rounded-md bg-[#e2e8f0] px-2 py-0.5 text-xs font-medium text-[#475569] dark:bg-[#1e293b] dark:text-[#94a3b8]">
+            v0.2.1
+          </span>
+          <span className="text-sm font-normal text-text-secondary">December 15, 2026</span>
+        </h2>
+
+        <ul className="space-y-3 pl-4 text-[15px] leading-relaxed text-text-secondary">
+          <li><strong>Database access restored for all public-schema tables.</strong> Added explicit <code>GRANT SELECT, INSERT, UPDATE, DELETE</code> to <code>anon</code> and <code>authenticated</code> roles on every table (<code>projects</code>, <code>contracts</code>, <code>sla_clauses</code>, <code>engineering_hours</code>, <code>tickets</code>, <code>imports</code>). Also ensured Row Level Security is enabled on any table that didn't already have it. Fixes "permission denied for table projects" (PostgreSQL error 42501) and identical errors on all other tables when accessing the Supabase REST API.</li>
+          <li><strong>All dependencies updated to latest versions:</strong> TypeScript 7, Vitest 5, OmniRoute 3.8, unpdf 3, Next.js 16.5.2, Tailwind CSS 4.3.5, and 14 other packages bumped (see CHANGELOG.md for full list).</li>
+        </ul>
+      </section>
+
       {/* v0.2.0 — UI Polish */}
       <section className="mb-10">
         <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold text-text-primary">
