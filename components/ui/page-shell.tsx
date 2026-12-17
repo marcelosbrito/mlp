@@ -1,0 +1,41 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { Header } from "./header";
+import { Footer } from "./footer";
+import { Sidebar } from "./sidebar";
+import { MobileDrawer } from "./mobile-drawer";
+
+interface PageShellProps {
+  children: React.ReactNode;
+}
+
+export function PageShell({ children }: PageShellProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
+  return (
+    <>
+      {/* Header — fixed top */}
+      <Header onMenuClick={openDrawer} />
+
+      {/* Mobile drawer overlay — z-[61] above header's z-50 */}
+      <MobileDrawer open={drawerOpen} onClose={closeDrawer} />
+
+      {/* Main layout grid: sidebar + content below header */}
+      <div className="flex flex-1 pt-[60px]">
+        {/* Desktop sidebar — hidden on mobile, visible at lg+ */}
+        <aside className="hidden h-[calc(100vh-4rem)] w-64 shrink-0 border-r border-border/50 bg-background/30 md:block lg:w-64">
+          <Sidebar pendingClauseCount={0} />
+        </aside>
+
+        {/* Page content */}
+        <main className="flex min-w-0 flex-1 flex-col">{children}</main>
+      </div>
+
+      {/* Footer — minimal, below main content */}
+      <Footer />
+    </>
+  );
+}
