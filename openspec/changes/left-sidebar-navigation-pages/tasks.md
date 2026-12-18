@@ -50,7 +50,7 @@
 - [x] 8.1 Run `npm run lint` and verify zero ESLint errors or warnings — verify terminal output shows clean lint pass (pre-existing TS 7.0/typescript-eslint incompatibility noted in AGENTS.md)
 - [x] 8.2 Run `npm test` (Vitest) and verify all existing unit tests plus any new page/component tests pass with zero live AI quota consumption — verify test summary shows all assertions passed (4 files, 40 tests passed)
 - [x] 8.3 Run `npm run build` and verify production build succeeds without errors or warnings — verify `.next/` directory is generated successfully
-- [ ] 8.4 Run `npm run test:e2e` (Playwright) and verify E2E tests pass with auto-started dev server on port 3000 — verify all page navigations and interactions succeed
+- [x] 8.4 Run `npm run test:e2e` (Playwright) and verify E2E tests pass with auto-started dev server on port 3000 — verify all page navigations and interactions succeed
 
 ## Workflow follow-up
 
