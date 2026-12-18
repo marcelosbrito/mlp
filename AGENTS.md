@@ -8,13 +8,10 @@
 ## Directory layout (root-level — NOT `src/`)
 ```
 app/              # Next.js pages, layouts, API routes
-  api/dashboard/  # Dashboard data endpoints
-  api/projects/   # Project CRUD + contract/ticket imports + reset-demo
-  projects/       # Project detail & new-project pages
 components/ui/    # shadcn/ui primitives (@base-ui/react)
 lib/              # ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
 openspec/         # Living specs + OpenSpec change proposals
-supabase/migrations/  # SQL migrations (4 files)
+supabase/migrations/  # SQL migrations (5 files)
 tests/unit/       # Vitest unit tests (.test.ts)
 tests/e2e/        # Playwright E2E tests (.e2e.ts)
 ```
@@ -76,7 +73,8 @@ Copy `.env.example` → `.env.local`. Required keys:
 
 ## OpenSpec changes
 - `openspec/changes/archive/<date>-<slug>/` — completed/archived changes with full proposal/design/specs/tasks.
-  - Current: `2026-12-07-mvp-core-predictor`, `2026-12-09-add-seed-script-and-reset-button`.
+  - Current: `2026-12-07-mvp-core-predictor`, `2026-12-09-add-seed-script-and-reset-button`, `2026-12-11-ui-polish-fixes`, `2026-12-12-ui-polish-fixes`, `2026-12-13-fix-projects-rls-permission-denied`.
+- Active (unarchived): `left-sidebar-navigation-pages`, `ui-polish-sticky-header-footer-pages`.
 
 ## Architecture Decision Record
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.

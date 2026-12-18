@@ -2,6 +2,14 @@ import { Select } from "@base-ui/react/select"
 import { ChevronDown } from "lucide-react"
 import { cn } from "cn"
 
+// Wrapper so `Select` is usable as a JSX element (raw namespace export isn't).
+const SelectRoot = ({
+  children,
+  ...props
+}: React.ComponentProps<typeof Select.Root> & { children?: React.ReactNode }) => (
+  <Select.Root {...props}>{children}</Select.Root>
+)
+
 const SelectTrigger = ({
   className,
   children,
@@ -88,7 +96,7 @@ const SelectSeparator = ({
 )
 
 export {
-  Select,
+  SelectRoot as Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
