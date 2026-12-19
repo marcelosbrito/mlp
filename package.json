@@ -22,6 +22,7 @@
     "cn": "^0.5.2",
     "lucide-react": "^1.92.0",
     "next": "16.5.2",
+    "omniroute": "^3.8.55",
     "papaparse": "^5.7.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -40,7 +41,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.2",
-    "omniroute": "^3.8.55",
     "tailwindcss": "4.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
