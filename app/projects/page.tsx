@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,6 +125,12 @@ export default function ProjectsPage() {
         ? "bg-amber-400 text-black"
         : "bg-green-500 text-white";
 
+  const router = useRouter();
+
+  const navigateToProject = (id: string) => {
+    router.push(`/projects/${id}`);
+  };
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       {/* Header */}
@@ -198,36 +205,47 @@ export default function ProjectsPage() {
               </TableRow>
             )}
             {filtered.map((p) => (
-              <Link key={p.id} href={`/projects/${p.id}`} className="group">
-                <TableRow className="cursor-pointer hover:bg-muted/50">
-                  <TableCell className="font-medium">{p.client_name}</TableCell>
-                  <TableCell>{p.contract_reference}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatCurrency(p.budget_cents)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums text-green-600 font-medium">
-                    35.0%
-                  </TableCell>
-                  <TableCell
-                    className={`text-right tabular-nums ${p.margin_pct != null && p.margin_pct < 0 ? "text-red-600" : ""}`}
-                  >
-                    {p.margin_pct != null ? `${p.margin_pct}%` : "N/A"}
-                  </TableCell>
-                  <TableCell
-                    className={`text-right tabular-nums ${p.burn_rate_pct > 10 ? "text-red-600 font-semibold" : ""}`}
-                  >
-                    {p.burn_rate_pct}%
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Math.round(p.burn_rate_pct)}%
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={`${riskBadgeColor(p.risk_level)}`}>
-                      {p.risk_level === "red" ? "Critical" : p.risk_level === "amber" ? "Warning" : "Healthy"}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              </Link>
+              <tr
+                key={p.id}
+                onClick={() => navigateToProject(p.id)}
+                className="cursor-pointer hover:bg-muted/50"
+                tabIndex={0}
+                role="link"
+                aria-label={`View ${p.client_name}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigateToProject(p.id);
+                  }
+                }}
+              >
+                <TableCell className="font-medium">{p.client_name}</TableCell>
+                <TableCell>{p.contract_reference}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatCurrency(p.budget_cents)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-green-600 font-medium">
+                  35.0%
+                </TableCell>
+                <TableCell
+                  className={`text-right tabular-nums ${p.margin_pct != null && p.margin_pct < 0 ? "text-red-600" : ""}`}
+                >
+                  {p.margin_pct != null ? `${p.margin_pct}%` : "N/A"}
+                </TableCell>
+                <TableCell
+                  className={`text-right tabular-nums ${p.burn_rate_pct > 10 ? "text-red-600 font-semibold" : ""}`}
+                >
+                  {p.burn_rate_pct}%
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {Math.round(p.burn_rate_pct)}%
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className={`${riskBadgeColor(p.risk_level)}`}>
+                    {p.risk_level === "red" ? "Critical" : p.risk_level === "amber" ? "Warning" : "Healthy"}
+                  </Badge>
+                </TableCell>
+              </tr>
             ))}
           </TableBody>
         </Table>

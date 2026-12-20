@@ -84,7 +84,7 @@ export default function OperationsPage() {
     );
   }, [tickets, ticketSearch]);
 
-  const formatRate = (cents: number) => `$${(cents / 100).toLocaleString()}/hr`;
+  const formatRate = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}/hr`;
 
   const priorityBadgeColor = (p: string) =>
     p === "P1" ? "bg-red-500 text-white" : p === "P2" ? "bg-orange-400 text-black" : "bg-blue-400 text-black";
@@ -141,7 +141,7 @@ export default function OperationsPage() {
                     </td>
                     <td className="p-2 align-middle text-right tabular-nums">{formatRate(w.hourly_rate_cents)}</td>
                     <td className="p-2 align-middle text-right tabular-nums font-medium">
-                      ${((w.actual_hours * w.hourly_rate_cents) / 100).toLocaleString()}
+                      ${((w.actual_hours * w.hourly_rate_cents) / 100).toLocaleString("en-US")}
                     </td>
                   </tr>
                 ))}

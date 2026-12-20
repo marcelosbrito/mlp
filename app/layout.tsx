@@ -7,20 +7,10 @@ export const metadata: Metadata = {
   description: "Ingest contracts, hours, and tickets. Compute margin and SLA risk deterministically.",
 };
 
-function ThemeInitializer() {
-  return (
-    <script
-      dangerouslySetInnerHTML={{
-        __html: `(function(){var t=localStorage.getItem("mtp-theme");if(t==="dark")document.documentElement.classList.add("dark");else if(t==="light")document.documentElement.classList.remove("dark");})();`,
-      }}
-    />
-  );
-}
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <html lang="en" className="h-full antialiased">
+      <html lang="en" className="h-full antialiased dark">
         <head>
           <link
             rel="stylesheet"
@@ -32,7 +22,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           />
         </head>
         <body className="min-h-full">
-          <ThemeInitializer />
           <PageShell>{children}</PageShell>
         </body>
       </html>

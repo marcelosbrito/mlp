@@ -143,14 +143,14 @@ export default async function HomePage() {
                       <span className="text-muted-foreground">SLA Exposure</span>
                       <p className={`font-semibold ${project.slaExposure.totalExposureCents > 0 ? "text-red-600" : ""}`}>
                         {project.slaExposure.totalExposureCents > 0
-                          ? `$${(project.slaExposure.totalExposureCents / 100).toLocaleString()}`
+                          ? `$${(project.slaExposure.totalExposureCents / 100).toLocaleString("en-US")}`
                           : "$0"}
                       </p>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Monthly Burn</span>
                       <p className="font-semibold">
-                        ${project.monthlyBurnCostDollars.toLocaleString()}
+                        ${project.monthlyBurnCostDollars.toLocaleString("en-US")}
                       </p>
                     </div>
                   </div>

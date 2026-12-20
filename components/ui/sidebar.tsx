@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const STORAGE_KEY = "mtp-sidebar-collapsed";
@@ -61,9 +60,16 @@ export function Sidebar({ pendingClauseCount }: { pendingClauseCount?: number })
 
   const toggle = () => setCollapsed((c) => !c);
 
+  // Compute active state (client-only, safe after hydration)
+  const isActiveLink = (href: string) => {
+    if (!pathname) return false;
+    return pathname === href || (href !== "/" && pathname.startsWith(href));
+  };
+
   return (
     <aside aria-label="Workspace navigation" className="flex h-full flex-col">
-      <nav className="flex flex-1 flex-col gap-y-2 py-3">
+      {/* suppressHydrationWarning because usePathname() differs between SSR & client */}
+      <nav suppressHydrationWarning className="flex flex-1 flex-col gap-y-2 py-3">
         {sidebarGroups.map((group) => (
           <div key={group.header} className="space-y-1">
             {/* Group header */}
@@ -73,18 +79,18 @@ export function Sidebar({ pendingClauseCount }: { pendingClauseCount?: number })
               </span>
             )}
 
-            {/* Links */}
+            {/* Links — plain <a> tags for consistent SSR/client DOM output */}
             {group.links.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname?.startsWith(link.href));
+              const active = isActiveLink(link.href);
               return (
-                <Link
+                <a
                   key={link.href}
                   href={link.href}
                   title={link.label}
                   aria-label={!collapsed ? undefined : link.label}
-                  aria-current={isActive ? "page" : undefined}
+                  aria-current={active ? "page" : undefined}
                   className={`group flex items-center gap-x-3 rounded-md px-4 py-2 text-sm transition-colors ${
-                    isActive
+                    active
                       ? "bg-slate-200/70 dark:bg-slate-800/80 font-semibold text-slate-950 dark:text-white"
                       : "text-text-secondary hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-foreground"
                   } ${collapsed ? "justify-center px-2" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
@@ -96,14 +102,16 @@ export function Sidebar({ pendingClauseCount }: { pendingClauseCount?: number })
                     <>
                       <span className="flex-1 truncate">{link.label}</span>
                       {/* SLA Clauses pending badge */}
-                      {link.href === "/sla-clauses" && pendingClauseCount != null && pendingClauseCount > 0 && (
-                        <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">
-                          {pendingClauseCount}
-                        </span>
-                      )}
+                      {link.href === "/sla-clauses" &&
+                        pendingClauseCount != null &&
+                        pendingClauseCount > 0 && (
+                          <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">
+                            {pendingClauseCount}
+                          </span>
+                        )}
                     </>
                   )}
-                </Link>
+                </a>
               );
             })}
           </div>

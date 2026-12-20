@@ -17,6 +17,33 @@ export function PageShell({ children }: PageShellProps) {
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const [pendingClauseCount, setPendingClauseCount] = useState<number>(0);
 
+  // Apply theme from localStorage after hydration (client-only)
+  useEffect(() => {
+    try {
+      const theme = localStorage.getItem("mtp-theme");
+      if (theme === "light") {
+        document.documentElement.classList.remove("dark");
+      } else {
+        document.documentElement.classList.add("dark");
+      }
+    } catch {
+      // localStorage unavailable — keep default dark
+    }
+
+    // Listen for cross-tab theme changes
+    const handler = (e: StorageEvent) => {
+      if (e.key === "mtp-theme") {
+        if (e.newValue === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      }
+    };
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
+  }, []);
+
   // Fetch pending_review clause count from Supabase for sidebar badge
   useEffect(() => {
     let cancelled = false;

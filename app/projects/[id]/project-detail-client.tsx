@@ -71,7 +71,7 @@ export default function ProjectDetailClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">Budget</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">${(project.budget_cents / 100).toLocaleString()}</p>
+            <p className="text-2xl font-bold">${(project.budget_cents / 100).toLocaleString("en-US")}</p>
           </CardContent>
         </Card>
 
@@ -80,7 +80,7 @@ export default function ProjectDetailClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">Committed Hours</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{Number(project.committed_hours).toLocaleString()}h</p>
+            <p className="text-2xl font-bold">{Number(project.committed_hours).toLocaleString("en-US")}h</p>
           </CardContent>
         </Card>
 
@@ -89,7 +89,7 @@ export default function ProjectDetailClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">Hourly Rate</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">${(project.hourly_rate_cents / 100).toLocaleString()}</p>
+            <p className="text-2xl font-bold">${(project.hourly_rate_cents / 100).toLocaleString("en-US")}</p>
           </CardContent>
         </Card>
       </div>
@@ -120,7 +120,7 @@ export default function ProjectDetailClient({
               <div className="grid gap-4 md:grid-cols-3">
                 <KpiCard label="Burn Rate" value={`${burnRatePct}%`} />
                 <KpiCard label="Gross Margin" value={marginResult.marginPct != null ? `${marginResult.marginPct}%` : "N/A"} />
-                <KpiCard label="SLA Exposure" value={`$${(slaExposure.totalExposureCents / 100).toLocaleString()}`} />
+                <KpiCard label="SLA Exposure" value={`$${(slaExposure.totalExposureCents / 100).toLocaleString("en-US")}`} />
               </div>
 
               {/* Charts */}
