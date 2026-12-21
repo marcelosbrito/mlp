@@ -54,12 +54,12 @@ export async function GET() {
         {
           role: "system",
           content:
-            "You are a CX project risk analyst. Return an array of AI risk insights based on the provided operational data.",
+            "You are a CX project risk analyst. Return an array of AI risk insights based on the provided operational data. Respond with ONLY valid JSON — no markdown, no code fences, no explanation text.",
         },
         {
           role: "user",
           content:
-            "Analyze the following project data and return risk insights as structured objects with anomaly_type, confidence_score (0-100), description, and suggested_action. Return only valid JSON matching the schema.",
+            "Analyze the following project data and return risk insights as structured objects with anomaly_type, confidence_score (0-100), description, and suggested_action. Respond with ONLY valid JSON — no markdown, no code fences, no explanation text.",
         },
       ],
       aiInsightsArraySchema

@@ -39,6 +39,11 @@ export interface GatewayResult<T> {
 
 /**
  * Send a prompt to the OmniRoute gateway with automatic fallback across free-tier providers.
+ *
+ * Uses prompt-based JSON instruction (not response_format) so it works across
+ * all OmniRoute providers — Gemini, Groq, OpenAI, etc. The Zod schema validates
+ * the parsed result client-side after every provider returns.
+ *
  * @param messages — Array of {role, content} message objects.
  * @param schema — Zod schema for structured output validation.
  * @returns The validated result or null if all providers fail.
@@ -61,7 +66,8 @@ export async function callGateway<T extends z.ZodType>(
         body: JSON.stringify({
           model: provider,
           messages,
-          response_format: { type: "json_schema", json_schema: { schema } },
+          // No response_format — use prompt-based JSON instruction instead.
+          // This works universally across Gemini, Groq, OpenAI providers.
           temperature: 0.1,
           max_tokens: 4096,
         }),
@@ -69,8 +75,9 @@ export async function callGateway<T extends z.ZodType>(
 
       if (!response.ok) {
         const status = response.status;
-        // Only retry on transient errors (429, 503); hard errors pass through.
-        if (status === 429 || status === 503) {
+        // Retry on transient errors (429, 503) AND schema incompatibility (400).
+        // Many providers reject OpenAI-style json_schema but work with raw JSON prompts.
+        if (status === 429 || status === 503 || status === 400) {
           console.warn(
             `[ai-gateway] Provider "${provider}" returned ${status}. Falling back...`
           );
