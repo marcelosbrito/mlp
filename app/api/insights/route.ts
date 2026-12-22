@@ -59,7 +59,7 @@ export async function GET() {
         {
           role: "user",
           content:
-            "Analyze the following project data and return risk insights as structured objects with anomaly_type, confidence_score (0-100), description, and suggested_action. Respond with ONLY valid JSON — no markdown, no code fences, no explanation text.",
+            "Analyze the following project data and return risk insights as a JSON array of objects. Each object MUST include all five fields: project_name (string), anomaly_type (string), confidence_score (integer 0-100), description (string), suggested_action (string). Respond with ONLY valid JSON — no markdown, no code fences, no explanation text.",
         },
       ],
       aiInsightsArraySchema
