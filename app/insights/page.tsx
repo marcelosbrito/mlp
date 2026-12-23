@@ -79,8 +79,8 @@ export default function InsightsPage() {
       {/* Insights Cards */}
       {!loading && !quotaExhausted && (
         <div className="grid gap-4 md:grid-cols-2">
-          {data.map((insight) => (
-            <Card key={insight.id}>
+          {data.map((insight, index) => (
+            <Card key={`${insight.project_name}-${insight.anomaly_type}-${index}`}>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{insight.project_name}</CardTitle>
