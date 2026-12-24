@@ -2,7 +2,7 @@
 
 ## Project identity
 - **What:** Portfolio app for CX systems integrators combining deterministic financial modeling with resilient free-tier LLM document analysis.
-- **Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind CSS v4 · @base-ui/react (shadcn/ui, base-nova style) · Supabase · Vitest · Playwright · OmniRoute gateway.
+- **Stack:** Next.js 16 (App Router) · TypeScript strict · Tailwind CSS v4 · @base-ui/react (shadcn/ui, base-nova style via `components.json`) · Supabase · Vitest · Playwright · OmniRoute gateway.
 - **Node:** 24 (`.nvmrc`). Use `nvm install && nvm use`.
 
 ## Directory layout (root-level — NOT `src/`)
@@ -10,13 +10,13 @@
 app/              # Next.js pages, layouts, API routes
 components/ui/    # shadcn/ui primitives (@base-ui/react)
 lib/              # ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
-openspec/         # Living specs + OpenSpec change proposals (directories exist but empty — no active changes)
+openspec/         # Living specs + OpenSpec change proposals (config.yaml is the global config)
 supabase/migrations/  # SQL migrations
 tests/unit/       # Vitest unit tests (.test.ts)
 tests/e2e/        # Playwright E2E tests (.e2e.ts)
 ```
 
-**Path alias:** `@/*` → `./*` (root directory). Do not import from `src/`.
+**Path alias:** `@/*` → `./*`. Do not import from `src/`.
 
 ## Commands
 ```bash
@@ -25,21 +25,22 @@ npm run build            # Production build
 npm start                # Production server
 npm test                 # Vitest unit suite (`vitest run`)
 npm run test:watch       # Vitest watch mode (`vitest`)
-npm run test:e2e         # Playwright E2E (auto-starts dev server on :3000 via playwright.config.ts)
-npm run lint             # ESLint (uses eslint-config-next + TypeScript rules)
+npm run test:e2e         # Playwright E2E (auto-starts dev server via playwright.config.ts webServer)
+npm run lint             # ESLint (flat config: `eslint.config.mjs`)
 npm run omniroute:start  # Start OmniRoute gateway (port 20128, separate terminal)
-npm run omniroute:stop   # Kill OmniRoute (`taskkill /F /IM node.exe`)
+npm run omniroute:stop   # Kill OmniRoute (`taskkill /F /IM node.exe 2>nul || true`)
 ```
 
 **Database setup:** `db:migrate` and `db:seed` are referenced in README but **not defined in package.json**. Use Supabase CLI directly:
 ```bash
 npx supabase db migrate    # runs migrations from supabase/migrations/
-# Seed is applied via the app's "Reset Demo Data" button or manually run supabase/seed.sql.
+# Seed is applied via the app's "Reset Demo Data" button or manually run supabase/reset-and-seed.sql.
 ```
 
 ## Environment
 Copy `.env.example` → `.env.local`. Required keys (4 total):
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase project credentials.
+- `SUPABASE_SERVICE_ROLE_KEY` — optional, for server-side API routes that bypass RLS.
 - `OMNIROUTE_API_BASE_URL` (default `http://localhost:20128/v1`) + `OMNIROUTE_API_KEY` — runtime AI gateway.
 
 **Dev workflow:** OmniRoute runs as a standalone service on port **20128**. Start it in one terminal (`npm run omniroute:start`) before running the Next.js app. On first run, OmniRoute auto-generates secrets; create your API key at `http://localhost:20128` → Settings → API Keys.
@@ -61,20 +62,22 @@ Copy `.env.example` → `.env.local`. Required keys (4 total):
 
 ## Testing
 - **Vitest:** Node environment (`tests/unit/**/*.{test,spec}.ts`). Mock `global.fetch` — never make live network calls during tests.
-  - Current test files: `data-import.test.ts`, `ai-gateway.test.ts`, `financial-engine.test.ts`, `placeholder.test.ts`.
-- **Playwright E2E:** Matches `tests/e2e/**/*.e2e.ts` (currently `dashboard.e2e.ts`, `project-flow.e2e.ts`). Auto-starts dev server on :3000. Requires `NEXT_PUBLIC_SUPABASE_URL` set. CI mode: 2 retries, single worker.
+  - Test files: `ai-gateway.test.ts`, `data-import.test.ts`, `financial-engine.test.ts`, `placeholder.test.ts`.
+- **Playwright E2E:** Matches `tests/e2e/**/*.e2e.ts` (`dashboard.e2e.ts`, `project-flow.e2e.ts`). Auto-starts dev server via webServer config in `playwright.config.ts` with hardcoded Supabase credentials — no `.env` needed for E2E. CI mode: 2 retries, single worker.
 
 ## OpenCode agents & skills
-- `.opencode/agents/*.md` — architect (OpenSpec proposals only), backend-ai (DB, finance engine, parsers, OmniRoute), frontend-ui (dashboard, upload workflows), reviewer (read-only audit).
-- `.opencode/skills/*/` — llm-resilience, testing, ui-exec-dashboard + all OpenSpec lifecycle skills.
-- Domain skills (cx-domain-finance, data-ingestion) are loaded from the global skill registry (`skills-lock.yaml`).
+- **Agents:** `.opencode/agents/*.md` — architect (OpenSpec proposals only), backend-ai (DB, finance engine, parsers, OmniRoute), frontend-ui (dashboard, upload workflows), reviewer (read-only audit).
+- **Lifecycle skills:** `.opencode/skills/*/SKILL.md` — all OpenSpec lifecycle operations (new, propose, apply, archive, continue, explore, sync, update, verify).
+- **Domain skills:** `.agents/skills/` — `cx-domain-finance`, `data-ingestion`, plus Supabase and Postgres best-practices skills.
+- Skill registry: `skills-lock.json`.
 
 ## Architecture Decision Record
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
 
 ## Gotchas
-- **README project structure is stale:** The README references a `src/` directory layout that does not exist. All source files live at root level.
+- **README tree diagram is stale:** The README references a `src/` directory layout that does not exist. All source files live at root level.
 - **Turbopack** is enabled in `next.config.ts`. Use it for faster dev builds.
+- **OpenSpec config.yaml mentions Vercel AI SDK** on line 44, but the package is not installed — the app uses a hand-rolled gateway only. Trust the code over this config line.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
