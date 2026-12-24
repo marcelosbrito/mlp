@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TARGET_MARGIN_PCT } from "@/lib/financial-engine";
 import {
   Table,
   TableBody,
@@ -24,7 +25,6 @@ interface ProjectRow {
   hourly_rate_cents: number;
   burn_rate_pct: number;
   margin_pct: number | null;
-  eac_cost_cents: number;
   risk_level: "green" | "amber" | "red";
 }
 
@@ -33,65 +33,40 @@ type RiskFilter = (typeof RISK_FILTERS)[number];
 
 /**
  * Portfolio-level projects table with search and risk filter pills.
+ * Fetches data from /api/projects which computes KPIs via the financial engine.
  */
 export default function ProjectsPage() {
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("All");
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // In production this would fetch from Supabase; for now seeded data matches the demo.
-  const projects: ProjectRow[] = useMemo(
-    () => [
-      {
-        id: "b0000000-0000-0000-0000-000000000001",
-        client_name: "Meridian Communications",
-        contract_reference: "MERIDIAN-2026-001",
-        budget_cents: 8_000_000_00,
-        committed_hours: 400,
-        hourly_rate_cents: 7500,
-        burn_rate_pct: 7.5,
-        margin_pct: 32.5,
-        eac_cost_cents: 18_000_000,
-        risk_level: "green",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000002",
-        client_name: "NexusTel Solutions",
-        contract_reference: "NEXTEL-2026-015",
-        budget_cents: 12_000_000_00,
-        committed_hours: 800,
-        hourly_rate_cents: 9500,
-        burn_rate_pct: 13.75,
-        margin_pct: -4.2,
-        eac_cost_cents: 62_000_000,
-        risk_level: "red",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000003",
-        client_name: "ApexConnect Systems",
-        contract_reference: "APEXCONN-2026-042",
-        budget_cents: 5_000_000_00,
-        committed_hours: 300,
-        hourly_rate_cents: 8500,
-        burn_rate_pct: 17.33,
-        margin_pct: -6.8,
-        eac_cost_cents: 24_000_000,
-        risk_level: "red",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000004",
-        client_name: "VeloCloud Partners",
-        contract_reference: "VELOCLD-2026-088",
-        budget_cents: 15_000_000_00,
-        committed_hours: 600,
-        hourly_rate_cents: 9000,
-        burn_rate_pct: 7.33,
-        margin_pct: 28.4,
-        eac_cost_cents: 10_800_000,
-        risk_level: "red",
-      },
-    ],
-    []
-  );
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((data: Array<Record<string, unknown>>) => {
+        if (Array.isArray(data)) {
+          setProjects(
+            data.map((p) => ({
+              id: p.id as string,
+              client_name: p.client_name as string,
+              contract_reference: (p.contract_reference as string) || "",
+              budget_cents: Number(p.budget_cents),
+              committed_hours: Number(p.committed_hours),
+              hourly_rate_cents: Number(p.hourly_rate_cents),
+              burn_rate_pct: typeof p.burnRatePct === "number" ? Number(p.burnRatePct) : 0,
+              margin_pct: (() => { const mr = p.marginResult as Record<string, unknown> | undefined; return typeof mr?.marginPct === "number" ? Number(mr.marginPct) : null; })(),
+              risk_level: (p.riskLevel as "green" | "amber" | "red") || "green",
+            }))
+          );
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        setProjects([]);
+        setLoading(false);
+      });
+  }, []);
 
   const filtered = useMemo(() => {
     let result = projects;
@@ -197,7 +172,14 @@ export default function ProjectsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.length === 0 && (
+            {loading && (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center text-muted-foreground">
+                  Loading…
+                </TableCell>
+              </TableRow>
+            )}
+            {!loading && filtered.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="text-center text-muted-foreground">
                   No projects match your filters.
@@ -225,7 +207,7 @@ export default function ProjectsPage() {
                   {formatCurrency(p.budget_cents)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums text-green-600 font-medium">
-                  35.0%
+                  {TARGET_MARGIN_PCT}%
                 </TableCell>
                 <TableCell
                   className={`text-right tabular-nums ${p.margin_pct != null && p.margin_pct < 0 ? "text-red-600" : ""}`}

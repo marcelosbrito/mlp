@@ -202,6 +202,8 @@ export function computeSlaExposure(
 
 export type RiskLevel = "green" | "amber" | "red";
 
+export const TARGET_MARGIN_PCT = 30; // default target gross margin percentage
+
 /**
  * Classify project risk based on deterministic thresholds.
  */
@@ -209,7 +211,7 @@ export function classifyRisk(
   burnRatePct: number,
   marginResult: MarginResult,
   slaExposureCents: number,
-  targetMarginPct = 30 // default target margin percentage
+  targetMarginPct = TARGET_MARGIN_PCT // default target margin percentage
 ): RiskLevel {
   const leakageDelta = burnRatePct; // simplified: burn rate % is the delta signal
 

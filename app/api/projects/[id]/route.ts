@@ -3,6 +3,72 @@ import { createServerSupabase } from '@/lib/supabase/server';
 import { buildProjectDashboard, type ProjectData, type HourRecord, type SlaClause, type TicketRecord } from '@/lib/financial-engine';
 
 /**
+ * PATCH /api/projects/[id] — Update project commercial baseline.
+ * Accepts budget_cents, committed_hours, hourly_rate_cents only.
+ */
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  if (!id) {
+    return NextResponse.json({ error: 'Missing project ID' }, { status: 400 });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  // Validate updatable fields only (per D3)
+  const errors: Record<string, string> = {};
+
+  if (body.budget_cents !== undefined && (Number(body.budget_cents) <= 0)) {
+    errors.budget_cents = 'Budget must be a positive number (in cents)';
+  }
+  if (body.hourly_rate_cents !== undefined && (Number(body.hourly_rate_cents) <= 0)) {
+    errors.hourly_rate_cents = 'Hourly rate must be a positive number (in cents)';
+  }
+
+  // committed_hours is optional and can be omitted; coerce to 0 if provided but falsy
+  if (body.committed_hours !== undefined && Number(body.committed_hours) < 0) {
+    errors.committed_hours = 'Committed hours must be zero or positive';
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return NextResponse.json({ errors }, { status: 422 });
+  }
+
+  const supabase = createServerSupabase();
+
+  // Build update object — only include fields that were actually provided
+  const updates: Record<string, unknown> = {};
+  if (body.budget_cents !== undefined) updates.budget_cents = Number(body.budget_cents);
+  if (body.committed_hours !== undefined) updates.committed_hours = Number(body.committed_hours);
+  if (body.hourly_rate_cents !== undefined) updates.hourly_rate_cents = Number(body.hourly_rate_cents);
+
+  const { data, error } = await supabase
+    .from('projects')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (!data) {
+    return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+  }
+
+  return NextResponse.json(data, { status: 200 });
+}
+
+/**
  * GET /api/projects/[id] — Returns financial KPIs for a single project.
  * Includes audit inputs (intermediate values) for traceability.
  */

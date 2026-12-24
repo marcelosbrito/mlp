@@ -10,11 +10,13 @@
 app/              # Next.js pages, layouts, API routes
 components/ui/    # shadcn/ui primitives (@base-ui/react)
 lib/              # ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
-openspec/         # Living specs + OpenSpec change proposals
-supabase/migrations/  # SQL migrations (5 files)
+openspec/         # Living specs + OpenSpec change proposals (directories exist but empty — no active changes)
+supabase/migrations/  # SQL migrations
 tests/unit/       # Vitest unit tests (.test.ts)
 tests/e2e/        # Playwright E2E tests (.e2e.ts)
 ```
+
+**Path alias:** `@/*` → `./*` (root directory). Do not import from `src/`.
 
 ## Commands
 ```bash
@@ -36,15 +38,13 @@ npx supabase db migrate    # runs migrations from supabase/migrations/
 ```
 
 ## Environment
-Copy `.env.example` → `.env.local`. Required keys:
+Copy `.env.example` → `.env.local`. Required keys (4 total):
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase project credentials.
-- `SUPABASE_SERVICE_ROLE_KEY` — referenced in `.env.example`; not used by current server client (uses anon key only).
 - `OMNIROUTE_API_BASE_URL` (default `http://localhost:20128/v1`) + `OMNIROUTE_API_KEY` — runtime AI gateway.
-- `AI_GATEWAY_PROVIDER_1`, `AI_GATEWAY_PROVIDER_2`, `AI_GATEWAY_PROVIDER_3` — free-tier model names consumed by `lib/ai-gateway.ts`.
 
 **Dev workflow:** OmniRoute runs as a standalone service on port **20128**. Start it in one terminal (`npm run omniroute:start`) before running the Next.js app. On first run, OmniRoute auto-generates secrets; create your API key at `http://localhost:20128` → Settings → API Keys.
 
-**Windows prerequisite:** Visual Studio Build Tools ("Desktop development with C++" workload) required for native dependency compilation (e.g., `better-sqlite3`).
+**Windows prerequisite:** Visual Studio Build Tools ("Desktop development with C++" workload) required for native dependency compilation (e.g., `better-sqlite3`). Or: `winget install Microsoft.VisualStudioBuildTools`.
 
 ## Architectural guardrails (non-negotiable)
 1. **Dev AI vs Runtime AI:** Development agents use local models via OpenCode. The application runtime connects exclusively to cloud-hosted free-tier models through OmniRoute (`OMNIROUTE_API_BASE_URL`). Never reference `localhost`, Ollama, LM Studio, or Cloudflare Tunnel in application code.
@@ -55,9 +55,7 @@ Copy `.env.example` → `.env.local`. Required keys:
 
 ## OpenSpec workflow
 - `openspec/config.yaml` — global project config, stack constraints, architectural rules. **Read this first** when creating or modifying anything.
-- `openspec/specs/` — consolidated living specifications (source of truth). 6 spec domains: contract-upload, data-import, demo-seed, executive-dashboard, financial-engine, project-registration.
-- `openspec/changes/<id>/` — active proposals with `proposal.md`, `design.md`, `specs/`, `tasks.md`.
-- `.opencode/commands/opsx-*` — OpenCode commands for the full OpenSpec lifecycle (new, propose, apply, archive, verify, sync, update, explore).
+- `openspec/specs/` and `openspec/changes/<id>/` — directories exist but are currently empty (no active changes).
 
 **Rule:** Never write application code in `app/` or `lib/` until an OpenSpec proposal and `tasks.md` exist. Implement tasks sequentially from Foundation → Ingestion & AI → Financial Engine → Executive Dashboard.
 
@@ -71,13 +69,12 @@ Copy `.env.example` → `.env.local`. Required keys:
 - `.opencode/skills/*/` — llm-resilience, testing, ui-exec-dashboard + all OpenSpec lifecycle skills.
 - Domain skills (cx-domain-finance, data-ingestion) are loaded from the global skill registry (`skills-lock.yaml`).
 
-## OpenSpec changes
-- `openspec/changes/archive/<date>-<slug>/` — completed/archived changes with full proposal/design/specs/tasks.
-  - Current: `2026-12-07-mvp-core-predictor`, `2026-12-09-add-seed-script-and-reset-button`, `2026-12-11-ui-polish-fixes`, `2026-12-12-ui-polish-fixes`, `2026-12-13-fix-projects-rls-permission-denied`.
-- Active (unarchived): `left-sidebar-navigation-pages`, `ui-polish-sticky-header-footer-pages`.
-
 ## Architecture Decision Record
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
+
+## Gotchas
+- **README project structure is stale:** The README references a `src/` directory layout that does not exist. All source files live at root level.
+- **Turbopack** is enabled in `next.config.ts`. Use it for faster dev builds.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

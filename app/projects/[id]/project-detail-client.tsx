@@ -51,7 +51,7 @@ export default function ProjectDetailClient({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <Link href="/" className="text-sm text-muted-foreground hover:underline mb-1 inline-block">
+          <Link href="/projects" className="text-sm text-muted-foreground hover:underline mb-1 inline-block">
             ← Back to projects
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">{project.client_name}</h1>

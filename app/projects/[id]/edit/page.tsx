@@ -21,8 +21,8 @@ export default async function EditProjectPage({
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div>
-        <Link href={`/projects/${id}`} className="text-sm text-muted-foreground hover:underline mb-1 inline-block">
-          ← Back to project
+        <Link href="/projects" className="text-sm text-muted-foreground hover:underline mb-1 inline-block">
+          ← Back to projects
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">Edit Project</h1>
       </div>

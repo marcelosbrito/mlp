@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,8 @@ interface ProjectOption {
 
 /**
  * Contracts repository table with empty state and upload CTA.
+ * Fetches contracts from /api/projects (contracts are included in the response)
+ * and projects for the upload selector.
  */
 export default function ContractsPage() {
   const [search, setSearch] = useState("");
@@ -37,63 +39,36 @@ export default function ContractsPage() {
   const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "success" | "error">("idle");
   const [uploadMessage, setUploadMessage] = useState("");
 
-  // Seeded contract data matching the demo projects
-  const contracts: ContractRow[] = useMemo(
-    () => [
-      {
-        id: "b0000000-0000-0000-0000-000000000101",
-        project_id: "b0000000-0000-0000-0000-000000000001",
-        file_name: "meridian-comms-sla.pdf",
-        storage_path: "contracts/meridian-comms-sla.pdf",
-        page_count: 24,
-        parsing_status: "parsed",
-        clause_count: 2,
-        uploaded_at: "2026-03-15T10:00:00Z",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000102",
-        project_id: "b0000000-0000-0000-0000-000000000002",
-        file_name: "nex-tel-sla.pdf",
-        storage_path: "contracts/nex-tel-sla.pdf",
-        page_count: 18,
-        parsing_status: "parsed",
-        clause_count: 3,
-        uploaded_at: "2026-02-20T14:30:00Z",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000103",
-        project_id: "b0000000-0000-0000-0000-000000000003",
-        file_name: "apexconn-sla.pdf",
-        storage_path: "contracts/apexconn-sla.pdf",
-        page_count: 12,
-        parsing_status: "parsed",
-        clause_count: 1,
-        uploaded_at: "2026-04-10T09:15:00Z",
-      },
-      {
-        id: "b0000000-0000-0000-0000-000000000104",
-        project_id: "b0000000-0000-0000-0000-000000000004",
-        file_name: "velocloud-sla.pdf",
-        storage_path: "contracts/velocloud-sla.pdf",
-        page_count: 31,
-        parsing_status: "parsed",
-        clause_count: 3,
-        uploaded_at: "2026-05-05T11:45:00Z",
-      },
-    ],
-    []
-  );
+  // Fetch projects for upload selector and contracts list
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
+  const [contracts, setContracts] = useState<ContractRow[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Seeded project options for the upload selector
-  const projects: ProjectOption[] = useMemo(
-    () => [
-      { id: "b0000000-0000-0000-0000-000000000001", client_name: "Meridian Communications" },
-      { id: "b0000000-0000-0000-0000-000000000002", client_name: "NexusTel Solutions" },
-      { id: "b0000000-0000-0000-0000-000000000003", client_name: "ApexConnect Systems" },
-      { id: "b0000000-0000-0000-0000-000000000004", client_name: "VeloCloud Partners" },
-    ],
-    []
-  );
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/projects").then((res) => res.json()),
+      fetch("/api/contracts").then((res) => res.json()),
+    ])
+      .then(([projectData, contractData]) => {
+        if (Array.isArray(projectData)) {
+          setProjects(
+            projectData.map((p: Record<string, unknown>) => ({
+              id: p.id as string,
+              client_name: p.client_name as string,
+            }))
+          );
+        }
+        if (Array.isArray(contractData)) {
+          setContracts(contractData);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        setProjects([]);
+        setContracts([]);
+        setLoading(false);
+      });
+  }, []);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return contracts;
@@ -202,7 +177,11 @@ export default function ContractsPage() {
       />
 
       {/* Table */}
-      {filtered.length === 0 ? (
+      {loading ? (
+        <div className="flex flex-1 items-center justify-center rounded-md border-2 border-dashed p-12">
+          <p className="text-lg font-medium text-muted-foreground">Loading…</p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="flex flex-1 items-center justify-center rounded-md border-2 border-dashed p-12">
           <div className="text-center space-y-3">
             <p className="text-lg font-medium text-muted-foreground">No contracts uploaded yet</p>

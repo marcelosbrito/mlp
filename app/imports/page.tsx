@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,18 +15,36 @@ import {
 } from "@/components/ui/select";
 import { validateCsvRows } from "@/lib/csv-validation";
 
-/** Seeded project options for upload selectors. */
-const PROJECTS = [
-  { id: "b0000000-0000-0000-0000-000000000001", client_name: "Meridian Communications" },
-  { id: "b0000000-0000-0000-0000-000000000002", client_name: "NexusTel Solutions" },
-  { id: "b0000000-0000-0000-0000-000000000003", client_name: "ApexConnect Systems" },
-  { id: "b0000000-0000-0000-0000-000000000004", client_name: "VeloCloud Partners" },
-] as const;
+/** Project options fetched from /api/projects. */
+interface ProjectOption {
+  id: string;
+  client_name: string;
+}
 
 /**
  * Ingestion hub with PDF contract upload and CSV import forms.
+ * Fetches project list for upload selectors.
  */
 export default function ImportsPage() {
+  // ─── Projects (fetched from API) ──────────────────────────
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((data: Array<Record<string, unknown>>) => {
+        if (Array.isArray(data)) {
+          setProjects(
+            data.map((p) => ({
+              id: p.id as string,
+              client_name: p.client_name as string,
+            }))
+          );
+        }
+      })
+      .catch(() => setProjects([]));
+  }, []);
+
   // ─── PDF Upload State ──────────────────────────────────────
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfProjectId, setPdfProjectId] = useState<string>("");
@@ -65,7 +83,8 @@ export default function ImportsPage() {
       }
 
       setPdfStatus("success");
-      setPdfMessage(`Successfully uploaded "${file.name}" to ${PROJECTS.find((p) => p.id === projectId)?.client_name}.`);
+      const projectName = projects.find((p) => p.id === projectId)?.client_name;
+      setPdfMessage(`Successfully uploaded "${file.name}" to ${projectName}.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Upload failed";
       setPdfStatus("error");
@@ -138,7 +157,7 @@ export default function ImportsPage() {
                   <SelectValue placeholder="Select project" />
                 </SelectTrigger>
                 <SelectContent>
-                  {PROJECTS.map((p) => (
+                  {projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.client_name}
                     </SelectItem>
