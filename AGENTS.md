@@ -8,7 +8,7 @@
 ## Directory layout (root-level — NOT `src/`)
 ```
 app/              # Next.js pages, layouts, API routes
-components/ui/    # shadcn/ui primitives (@base-ui/react)
+components/ui/    # shadcn/ui primitives (@base-ui/react, base-nova style)
 lib/              # ai-gateway.ts, financial-engine.ts, sla-extraction.ts, supabase/, utils.ts
 openspec/         # Living specs + OpenSpec change proposals (config.yaml is the global config)
 supabase/migrations/  # SQL migrations
@@ -26,7 +26,7 @@ npm start                # Production server
 npm test                 # Vitest unit suite (`vitest run`)
 npm run test:watch       # Vitest watch mode (`vitest`)
 npm run test:e2e         # Playwright E2E (auto-starts dev server via playwright.config.ts webServer)
-npm run lint             # ESLint (flat config: `eslint.config.mjs`)
+npm run lint             # ESLint flat config (`eslint.config.mjs`, uses eslint-config-next)
 npm run omniroute:start  # Start OmniRoute gateway (port 20128, separate terminal)
 npm run omniroute:stop   # Kill OmniRoute (`taskkill /F /IM node.exe 2>nul || true`)
 ```
@@ -61,9 +61,9 @@ Copy `.env.example` → `.env.local`. Required keys (4 total):
 **Rule:** Never write application code in `app/` or `lib/` until an OpenSpec proposal and `tasks.md` exist. Implement tasks sequentially from Foundation → Ingestion & AI → Financial Engine → Executive Dashboard.
 
 ## Testing
-- **Vitest:** Node environment (`tests/unit/**/*.{test,spec}.ts`). Mock `global.fetch` — never make live network calls during tests.
+- **Vitest:** Node environment, globals enabled (`tests/unit/**/*.{test,spec}.ts`). Mock `global.fetch` — never make live network calls during tests.
   - Test files: `ai-gateway.test.ts`, `data-import.test.ts`, `financial-engine.test.ts`, `placeholder.test.ts`.
-- **Playwright E2E:** Matches `tests/e2e/**/*.e2e.ts` (`dashboard.e2e.ts`, `project-flow.e2e.ts`). Auto-starts dev server via webServer config in `playwright.config.ts` with hardcoded Supabase credentials — no `.env` needed for E2E. CI mode: 2 retries, single worker.
+- **Playwright E2E:** Matches `tests/e2e/**/*.e2e.ts` (`dashboard.e2e.ts`, `project-flow.e2e.ts`). Auto-starts dev server via webServer config in `playwright.config.ts` with hardcoded Supabase credentials — no `.env` needed for E2E. CI mode: 2 retries, single worker; local mode: 0 retries, parallel workers.
 
 ## OpenCode agents & skills
 - **Agents:** `.opencode/agents/*.md` — architect (OpenSpec proposals only), backend-ai (DB, finance engine, parsers, OmniRoute), frontend-ui (dashboard, upload workflows), reviewer (read-only audit).
@@ -75,9 +75,9 @@ Copy `.env.example` → `.env.local`. Required keys (4 total):
 See `ADR.md` for full architecture decisions covering AI separation policy, OmniRoute free-tier routing, hybrid processing engine design, and demo data strategy.
 
 ## Gotchas
-- **README tree diagram is stale:** The README references a `src/` directory layout that does not exist. All source files live at root level.
+- **README tree diagram is stale:** The README references a `src/features/` directory layout that does not exist. All source files live at root level (`app/`, `lib/`, `components/ui/`).
 - **Turbopack** is enabled in `next.config.ts`. Use it for faster dev builds.
-- **OpenSpec config.yaml mentions Vercel AI SDK** on line 44, but the package is not installed — the app uses a hand-rolled gateway only. Trust the code over this config line.
+- **OpenSpec config.yaml line 44 mentions Vercel AI SDK**, but the package is not installed — the app uses a hand-rolled gateway only. Trust the code over this config line.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

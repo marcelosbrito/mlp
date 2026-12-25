@@ -1,0 +1,25 @@
+{
+  "name": "AI SLA & Margin Leakage Predictor",
+  "description": "Portfolio app for CX systems integrators combining deterministic financial modeling with resilient free-tier LLM document analysis.",
+  "version": "0.3.2",
+  "nodeVersion": "24",
+  "commands": {
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "test": "npm test",
+    "test:e2e": "npm run test:e2e",
+    "lint": "npm run lint",
+    "omniroute:start": "npm run omniroute:start",
+    "omniroute:stop": "npm run omniroute:stop"
+  },
+  "directories": {
+    "source": ".",
+    "tests": "tests",
+    "docs": "."
+  },
+  "agents": [".opencode/agents/*.md"],
+  "skills": {
+    "lifecycle": ".opencode/skills/*/SKILL.md",
+    "domain": ".agents/skills/*"
+  }
+}

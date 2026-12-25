@@ -1,0 +1,54 @@
+---
+description: AI SLA & Margin Leakage Predictor — project rules and conventions
+globs: **/*.{ts,tsx}
+---
+
+# Project Structure
+
+- All source files live at root level — NO `src/` directory.
+- Layout: `app/`, `lib/`, `components/ui/`, `openspec/`, `supabase/migrations/`, `tests/`.
+- Path alias: `@/*` → `./*`. Do not import from `src/`.
+
+# File Conventions
+
+- Pages go in `app/<route>/page.tsx`. API routes in `app/api/<route>/route.ts`.
+- Server Components by default; add `'use client'` only when React hooks or browser APIs are needed.
+- UI components: `components/ui/<name>.tsx`. Domain components: `components/<feature>/<name>.tsx`.
+
+# AI Gateway Rules
+
+- The app uses a hand-rolled `lib/ai-gateway.ts` — NOT the Vercel AI SDK (`@ai-sdk/*`). Do not introduce `@ai-sdk/*` packages.
+- All AI calls route through OmniRoute gateway defined by `OMNIROUTE_API_BASE_URL`.
+- Provider fallback chain: Google Gemini (primary) → Groq (fallback 1) → OpenRouter (fallback 2).
+- On 429/503 from all providers, degrade gracefully — show a non-blocking banner, never crash.
+- No paid models or paid fallbacks anywhere in the app.
+
+# LLM Scope Restrictions
+
+- Use LLMs strictly for semantic extraction: PDF clause extraction (`unpdf`), ticket scope-creep classification.
+- All AI-extracted clauses start as `pending_review` — require explicit human approval before affecting risk scores.
+- NEVER compute financial values (burn rate, margin, EAC, SLA exposure) with an LLM. These are deterministic TypeScript/SQL only.
+
+# Database Rules
+
+- All data lives in Supabase Postgres with Row Level Security (RLS) enabled on every table.
+- Tables: `projects`, `contracts`, `sla_clauses`, `engineering_hours`, `tickets`, `imports`.
+- Schema migrations go in `supabase/migrations/` — use descriptive filenames like `20261224_120000_add_feature.sql`.
+
+# RLS Policy Requirements
+
+- Every table must have policies for `anon` and `authenticated` roles.
+- Use explicit `GRANT SELECT, INSERT, UPDATE, DELETE` to both roles on every new table.
+- Never disable RLS — it is the primary tenant isolation mechanism.
+
+# Deterministic Finance Rules
+
+- All financial calculations (burn rate, EAC, gross margin, SLA penalty exposure) are pure TypeScript functions in `lib/financial-engine.ts`.
+- Use cents (not dollars) for all monetary values to avoid floating-point errors.
+- Never pass financial data through an LLM — these computations must be 100% deterministic.
+
+# OpenSpec Workflow
+
+- Never write code in `app/` or `lib/` until an OpenSpec proposal and `tasks.md` exist under `openspec/changes/<id>/`.
+- Read `openspec/config.yaml` first — it contains stack constraints and architectural rules.
+- After implementation, archive the change to `openspec/changes/archive/`.
