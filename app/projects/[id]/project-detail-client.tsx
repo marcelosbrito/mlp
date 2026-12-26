@@ -170,10 +170,10 @@ export default function ProjectDetailClient({
   );
 }
 
-/** Small KPI card for dashboard tab. */
+/** Small KPI card for dashboard tab — with theme-aware highlight on hover/focus. */
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
-    <Card>
+    <Card className="transition-colors duration-200 hover:bg-[#eef4f8] dark:hover:bg-[#172233] hover:border-[#b8ceda] dark:hover:border-[#2e4a66]">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
       </CardHeader>

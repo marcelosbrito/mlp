@@ -2,6 +2,7 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useChartTheme } from "@/lib/chart-theme";
 
 interface HourData {
   month: string;
@@ -9,14 +10,11 @@ interface HourData {
   actual: number;
 }
 
-interface BurnRateChartProps {
-  hoursByMonth: HourData[];
-}
-
 /**
  * Burn rate chart — cumulative planned vs. actual hours over time.
  */
-export function BurnRateChart({ hoursByMonth }: BurnRateChartProps) {
+export function BurnRateChart({ hoursByMonth }: { hoursByMonth: HourData[] }) {
+  const theme = useChartTheme();
   if (hoursByMonth.length === 0) return null;
 
   return (
@@ -28,15 +26,16 @@ export function BurnRateChart({ hoursByMonth }: BurnRateChartProps) {
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={hoursByMonth} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-            <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis fontSize={12} tickLine={false} axisLine={false} />
+            <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} style={{ fontFeatureSettings: '"tnum"' }} />
+            <YAxis fontSize={12} tickLine={false} axisLine={false} style={{ fontFeatureSettings: '"tnum"' }} />
             <Tooltip
-              contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "6px" }}
+              cursor={{ fill: theme.tooltipCursor }}
+              contentStyle={{ backgroundColor: theme.tooltipBg, border: `1px solid ${theme.tooltipBorder}`, borderRadius: "6px" }}
               labelStyle={{ fontWeight: 600 }}
             />
             <Legend />
-            <Bar dataKey="committed" name="Committed Hours" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="actual" name="Actual Hours" fill="hsl(var(--destructive))" opacity={0.7} radius={[4, 4, 0, 0]} />
+            <Bar dataKey="committed" name="Committed Hours" fill={theme.primaryBaseline} radius={[4, 4, 0, 0]} />
+            <Bar dataKey="actual" name="Actual Hours" fill={theme.secondaryActual} opacity={0.7} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

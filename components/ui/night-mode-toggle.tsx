@@ -20,6 +20,9 @@ export function NightModeToggle() {
     localStorage.setItem("mtp-theme", next ? "dark" : "light");
     if (next) document.documentElement.classList.add("dark");
     else document.documentElement.classList.remove("dark");
+
+    // Notify other components (charts, etc.) that the theme changed
+    window.dispatchEvent(new Event("themechange"));
   };
 
   return (

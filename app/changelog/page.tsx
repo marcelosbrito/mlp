@@ -6,6 +6,21 @@ export default function ChangelogPage() {
         A chronological record of releases and changes to the AI SLA &amp; Margin Leakage Predictor portfolio application.
       </p>
 
+      {/* v0.3.3 — Chart Colors & Visual Polish */}
+      <section className="mb-10">
+        <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold text-text-primary">
+          <span className="inline-block rounded-md bg-[#e2e8f0] px-2 py-0.5 text-xs font-medium text-[#475569] dark:bg-[#1e293b] dark:text-[#94a3b8]">
+            v0.3.3
+          </span>
+          <span className="text-sm font-normal text-text-secondary">December 26, 2026</span>
+        </h2>
+
+        <ul className="space-y-3 pl-4 text-[15px] leading-relaxed text-text-secondary">
+          <li><strong>Better chart colors in both Light and Night modes.</strong> The burn rate, gross margin, and ticket volume charts now use distinct, easy-to-distinguish colors so you can tell actual hours from planned targets, spot margin erosion at a glance, and see SLA breaches stand out clearly — no matter which theme you&apos;re using.</li>
+          <li><strong>Cleaner hover highlights.</strong> When you hover over a chart bar or line, the tooltip background now matches your active theme with subtle borders and properly aligned numbers that don&apos;t jump around as you move your mouse.</li>
+        </ul>
+      </section>
+
       {/* v0.3.2 — Instruction Files & Changelog Overhaul */}
       <section className="mb-10">
         <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold text-text-primary">
