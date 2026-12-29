@@ -15,6 +15,9 @@ interface ProjectFormData {
   budget_cents: number | string;
   committed_hours: number | string;
   hourly_rate_cents: number | string;
+  response_time_target?: string;
+  resolution_time_target?: string;
+  penalty_rate_pct?: number | string;
 }
 
 interface ProjectFormProps {
@@ -38,6 +41,9 @@ export function ProjectForm({
     budget_cents: initialData?.budget_cents ?? "",
     committed_hours: initialData?.committed_hours ?? "",
     hourly_rate_cents: initialData?.hourly_rate_cents ?? "",
+    response_time_target: initialData?.response_time_target ?? "",
+    resolution_time_target: initialData?.resolution_time_target ?? "",
+    penalty_rate_pct: initialData?.penalty_rate_pct ?? "",
   });
 
   const validate = (): Record<string, string> => {
@@ -99,6 +105,12 @@ export function ProjectForm({
         delete body.contract_reference;
       if (body.committed_hours === "")
         delete body.committed_hours;
+      if (body.response_time_target === "")
+        delete body.response_time_target;
+      if (body.resolution_time_target === "")
+        delete body.resolution_time_target;
+      if (body.penalty_rate_pct === "" || body.penalty_rate_pct === null)
+        delete body.penalty_rate_pct;
 
       const res = await fetch(url, {
         method,
@@ -231,6 +243,49 @@ export function ProjectForm({
           {errors.hourly_rate_cents && (
             <p className="text-sm text-destructive">{errors.hourly_rate_cents}</p>
           )}
+        </div>
+      </div>
+
+      {/* SLA Terms Section */}
+      <div className="space-y-3 pt-2">
+        <h3 className="text-sm font-medium">SLA Terms (optional — can also be extracted from PDF contract)</h3>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="response_time_target">Response Time Target</Label>
+            <Input
+              id="response_time_target"
+              name="response_time_target"
+              value={form.response_time_target ?? ""}
+              onChange={handleChange}
+              placeholder="e.g., 4h, 2 hours"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="resolution_time_target">Resolution Time Target</Label>
+            <Input
+              id="resolution_time_target"
+              name="resolution_time_target"
+              value={form.resolution_time_target ?? ""}
+              onChange={handleChange}
+              placeholder="e.g., 24h, 1 business day"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="penalty_rate_pct">Penalty Rate (%)</Label>
+            <Input
+              id="penalty_rate_pct"
+              name="penalty_rate_pct"
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              value={form.penalty_rate_pct ?? ""}
+              onChange={handleChange}
+              placeholder="e.g., 5"
+            />
+          </div>
         </div>
       </div>
 

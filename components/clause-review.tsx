@@ -28,10 +28,8 @@ export function ClauseReview({ projectId, clauses, onRefresh }: ClauseReviewProp
   const handleConfirm = async (clauseId: string) => {
     setActioning(clauseId);
     try {
-      const res = await fetch(`/api/projects/${projectId}/clauses`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clause_id: clauseId, status: "confirmed" }),
+      const res = await fetch(`/api/clauses/${clauseId}/approve`, {
+        method: "POST",
       });
 
       if (!res.ok) throw new Error("Failed to confirm");
@@ -47,10 +45,8 @@ export function ClauseReview({ projectId, clauses, onRefresh }: ClauseReviewProp
   const handleReject = async (clauseId: string) => {
     setActioning(clauseId);
     try {
-      const res = await fetch(`/api/projects/${projectId}/clauses`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clause_id: clauseId, status: "rejected" }),
+      const res = await fetch(`/api/clauses/${clauseId}/reject`, {
+        method: "POST",
       });
 
       if (!res.ok) throw new Error("Failed to reject");

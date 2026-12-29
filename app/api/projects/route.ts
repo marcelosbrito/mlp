@@ -3,6 +3,92 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { buildProjectDashboard, type ProjectData, type HourRecord, type SlaClause, type TicketRecord } from "@/lib/financial-engine";
 
 /**
+ * POST /api/projects — Create a new project.
+ */
+export async function POST(request: Request) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Validate required fields (per spec: client_name, start_date, budget_cents, hourly_rate_cents)
+  const errors: Record<string, string> = {};
+
+  if (!body.client_name || !String(body.client_name).trim()) {
+    errors.client_name = "Client name is required";
+  }
+  if (!body.start_date) {
+    errors.start_date = "Start date is required";
+  }
+  if (body.budget_cents === undefined || body.budget_cents === null || Number(body.budget_cents) <= 0) {
+    errors.budget_cents = "Budget must be a positive number (in cents)";
+  }
+  if (body.hourly_rate_cents === undefined || body.hourly_rate_cents === null || Number(body.hourly_rate_cents) <= 0) {
+    errors.hourly_rate_cents = "Hourly rate must be a positive number (in cents)";
+  }
+
+  // Optional fields — coerce to safe defaults if provided but falsy
+  const committedHours = body.committed_hours !== undefined ? Number(body.committed_hours) : 0;
+  if (committedHours < 0) {
+    errors.committed_hours = "Committed hours must be zero or positive";
+  }
+
+  // Optional SLA fields
+  const penaltyRatePct = body.penalty_rate_pct !== undefined && body.penalty_rate_pct !== null ? Number(body.penalty_rate_pct) : null;
+  if (penaltyRatePct !== null && (penaltyRatePct < 0 || penaltyRatePct > 100)) {
+    errors.penalty_rate_pct = "Penalty rate must be between 0 and 100";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return NextResponse.json({ errors }, { status: 422 });
+  }
+
+  const supabase = createServerSupabase();
+
+  const { data: project, error } = await supabase
+    .from("projects")
+    .insert({
+      client_name: String(body.client_name).trim(),
+      contract_reference: body.contract_reference ? String(body.contract_reference) : null,
+      start_date: body.start_date,
+      end_date: body.end_date || null,
+      budget_cents: Number(body.budget_cents),
+      committed_hours: committedHours,
+      hourly_rate_cents: Number(body.hourly_rate_cents),
+      response_time_target: body.response_time_target ? String(body.response_time_target).trim() : null,
+      resolution_time_target: body.resolution_time_target ? String(body.resolution_time_target).trim() : null,
+      penalty_rate_pct: penaltyRatePct,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (!project) {
+    return NextResponse.json({ error: "Failed to create project" }, { status: 500 });
+  }
+
+  // Return the created project with computed KPIs (no hours/clauses/tickets yet → all zero)
+  const projectData: ProjectData = {
+    id: project.id,
+    client_name: project.client_name,
+    start_date: project.start_date,
+    end_date: project.end_date,
+    budget_cents: Number(project.budget_cents),
+    committed_hours: Number(project.committed_hours),
+    hourly_rate_cents: Number(project.hourly_rate_cents),
+  };
+
+  const kpi = buildProjectDashboard(projectData, [], [], []);
+
+  return NextResponse.json({ ...project, ...kpi }, { status: 201 });
+}
+
+/**
  * GET /api/projects — List all projects with computed KPIs.
  */
 export async function GET() {

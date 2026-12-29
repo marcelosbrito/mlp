@@ -38,6 +38,14 @@ export async function PATCH(
     errors.committed_hours = 'Committed hours must be zero or positive';
   }
 
+  // SLA fields are optional
+  if (body.penalty_rate_pct !== undefined && body.penalty_rate_pct !== null) {
+    const pr = Number(body.penalty_rate_pct);
+    if (pr < 0 || pr > 100) {
+      errors.penalty_rate_pct = 'Penalty rate must be between 0 and 100';
+    }
+  }
+
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ errors }, { status: 422 });
   }
@@ -49,6 +57,9 @@ export async function PATCH(
   if (body.budget_cents !== undefined) updates.budget_cents = Number(body.budget_cents);
   if (body.committed_hours !== undefined) updates.committed_hours = Number(body.committed_hours);
   if (body.hourly_rate_cents !== undefined) updates.hourly_rate_cents = Number(body.hourly_rate_cents);
+  if (body.response_time_target !== undefined && body.response_time_target !== null) updates.response_time_target = String(body.response_time_target).trim();
+  if (body.resolution_time_target !== undefined && body.resolution_time_target !== null) updates.resolution_time_target = String(body.resolution_time_target).trim();
+  if (body.penalty_rate_pct !== undefined && body.penalty_rate_pct !== null) updates.penalty_rate_pct = Number(body.penalty_rate_pct);
 
   const { data, error } = await supabase
     .from('projects')
